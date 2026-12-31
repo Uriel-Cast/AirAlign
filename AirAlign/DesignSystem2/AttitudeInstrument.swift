@@ -13,6 +13,8 @@ struct AttitudeInstrument: View {
     /// Width on the right that the value capsule, the handle and the water mark keep
     /// clear, for side bars such as the closed iPhone Duo's (about 72).
     var trailingInset: CGFloat
+    /// Height at the top covered by bars, which the ladder keeps out of.
+    var topClearance: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(LanguageStore.self) private var language
@@ -24,12 +26,14 @@ struct AttitudeInstrument: View {
         model: InstrumentModel,
         limitAdjustment: LimitAdjustment? = nil,
         announcesStateChanges: Bool = true,
-        trailingInset: CGFloat = 0
+        trailingInset: CGFloat = 0,
+        topClearance: CGFloat = 0
     ) {
         self.model = model
         self.limitAdjustment = limitAdjustment
         self.announcesStateChanges = announcesStateChanges
         self.trailingInset = trailingInset
+        self.topClearance = topClearance
         _latest = State(initialValue: LatestModel(model))
     }
 
@@ -39,7 +43,10 @@ struct AttitudeInstrument: View {
             let size = proxy.size
             let geometry = InstrumentGeometry(height: size.height, referenceFraction: shown.referenceFraction)
             ZStack(alignment: .topLeading) {
-                InstrumentFace(model: shown, geometry: geometry, size: size, trailingInset: trailingInset)
+                InstrumentFace(
+                    model: shown, geometry: geometry, size: size,
+                    trailingInset: trailingInset, topClearance: topClearance
+                )
                     .animation(reduceMotion ? nil : .linear(duration: 0.12), value: motion(of: shown))
                     .animation(.easeInOut(duration: 0.25), value: shown.field)
                     .accessibilityElement(children: .ignore)
@@ -178,10 +185,13 @@ private struct InstrumentFace: View {
     let geometry: InstrumentGeometry
     let size: CGSize
     let trailingInset: CGFloat
+    let topClearance: CGFloat
 
     /// The right edge for objects that must stay visible.
     private var trailing: CGFloat { size.width - trailingInset }
-    private var topInset: CGFloat { InstrumentLayout.ladderTopInset(height: size.height) }
+    private var topInset: CGFloat {
+        InstrumentLayout.ladderTopInset(height: size.height, clearance: topClearance)
+    }
     private var isOff: Bool { model.field == .off }
     /// The water mark, unless it would end up under the top bar.
     private var slumpY: CGFloat? {

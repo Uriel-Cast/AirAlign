@@ -116,7 +116,8 @@ struct InstrumentScreen<Bottom: View>: View {
             let fullHeight = proxy.size.height + insets.top + insets.bottom
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 0) {
-                    instrument(compact)
+                    // The toolbar sits over the ladder of this short instrument.
+                    instrument(compact, topClearance: insets.top)
                         // Reaches under the status bar: the frame is the part below it.
                         .ignoresSafeArea(edges: [.top, .horizontal])
                         .frame(height: max(0, fullHeight * 0.42 - insets.top))
@@ -146,12 +147,13 @@ struct InstrumentScreen<Bottom: View>: View {
         return compact
     }
 
-    private func instrument(_ model: InstrumentModel) -> some View {
+    private func instrument(_ model: InstrumentModel, topClearance: CGFloat = 0) -> some View {
         AttitudeInstrument(
             model: model,
             limitAdjustment: limitAdjustment,
             announcesStateChanges: announcesStateChanges,
-            trailingInset: trailingInset
+            trailingInset: trailingInset,
+            topClearance: topClearance
         )
     }
 }
