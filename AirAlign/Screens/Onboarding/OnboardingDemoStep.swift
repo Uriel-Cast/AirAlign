@@ -27,7 +27,12 @@ struct OnboardingDemoStep: View {
                     .onboardingIdentifier("demo.exit")
             }
         }
-        .overlay(alignment: .top) { badge }
+        // Over the instrument, which a fold narrows.
+        .overlay {
+            DuoInstrumentArea { area in
+                badge.frame(width: area.width)
+            }
+        }
         .task { await demo.run() }
         .task {
             while !Task.isCancelled {

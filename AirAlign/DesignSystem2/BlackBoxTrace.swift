@@ -48,6 +48,8 @@ struct BlackBoxTrace: View {
     var window: TimeInterval
     /// Live angle for the horizontal trace's dot; `nil` uses the last sample.
     var currentDegrees: Double?
+    /// The session goes on: an alert still waiting for its correction says nothing yet.
+    var isRunning: Bool
 
     @Environment(LanguageStore.self) private var language
     @ScaledMetric(relativeTo: .footnote) private var noteHeight: CGFloat = 38
@@ -58,7 +60,8 @@ struct BlackBoxTrace: View {
         palette: TracePalette? = nil,
         showsNotes: Bool = true,
         window: TimeInterval = 600,
-        currentDegrees: Double? = nil
+        currentDegrees: Double? = nil,
+        isRunning: Bool = false
     ) {
         self.model = model
         self.orientation = orientation
@@ -66,6 +69,7 @@ struct BlackBoxTrace: View {
         self.showsNotes = showsNotes
         self.window = window
         self.currentDegrees = currentDegrees
+        self.isRunning = isRunning
     }
 
     var body: some View {
@@ -153,9 +157,11 @@ struct BlackBoxTrace: View {
                     Text(verbatim: headline(of: alert))
                         .appFont(.value, size: 20)
                         .foregroundStyle(palette.text)
-                    Text(verbatim: outcome(of: alert))
-                        .appFont(.caption)
-                        .foregroundStyle(palette.secondaryText)
+                    if let outcome = outcome(of: alert) {
+                        Text(verbatim: outcome)
+                            .appFont(.caption)
+                            .foregroundStyle(palette.secondaryText)
+                    }
                 }
                 .lineLimit(1)
                 .frame(width: size.width, height: noteHeight, alignment: .trailing)
@@ -246,9 +252,12 @@ struct BlackBoxTrace: View {
         return "\(time), \(Int(alert.peakDegrees.rounded()))°"
     }
 
-    private func outcome(of alert: TraceModel.Alert) -> String {
+    private func outcome(of alert: TraceModel.Alert) -> String? {
         if alert.falseAlarm {
             return language.string("false alarm")
+        }
+        if isRunning, TraceLayout.isPending(alert, duration: model.duration) {
+            return nil
         }
         guard let seconds = alert.correctedAfter, seconds <= AlertRecord.correctionLimit else {
             return language.string("not corrected")
@@ -261,7 +270,7 @@ struct BlackBoxTrace: View {
         var parts = model.alerts
             .filter { $0.offset >= from }
             .sorted { $0.offset < $1.offset }
-            .map { "\(headline(of: $0)), \(outcome(of: $0))" }
+            .map { [headline(of: $0), outcome(of: $0)].compactMap(\.self).joined(separator: ", ") }
         if parts.isEmpty {
             parts = [language.string("No alerts")]
         }

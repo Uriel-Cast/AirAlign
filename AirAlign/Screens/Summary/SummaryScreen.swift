@@ -43,23 +43,32 @@ struct SummaryScreen: View {
 
     @ViewBuilder private var content: some View {
         if let session {
-            if typeSize.isAccessibilitySize {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+            DuoSplit {
+                page(session)
+            } primary: { arrangement in
+                // Side by side the words take one side and the record the other; on
+                // the table the record stands and the buttons lie within reach.
+                if arrangement == .stacked {
+                    pane {
                         heading(session)
-                        trace(session).frame(height: 420)
+                        trace(session).frame(minHeight: 200)
+                    }
+                } else {
+                    pane {
+                        heading(session)
+                        Spacer(minLength: 0)
                         buttons(session)
                     }
-                    .padding(AppMetrics.margin)
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 16) {
-                    heading(session)
-                    trace(session).frame(maxHeight: .infinity)
-                    buttons(session)
+            } secondary: { arrangement in
+                if arrangement == .stacked {
+                    pane {
+                        Spacer(minLength: 0)
+                        buttons(session)
+                    }
+                } else {
+                    pane { trace(session).frame(minHeight: 200) }
                 }
-                .padding(.horizontal, AppMetrics.margin)
-                .padding(.vertical, 12)
             }
         } else if isLoaded {
             VStack(spacing: 24) {
@@ -76,6 +85,40 @@ struct SummaryScreen: View {
             // Something has to be on screen for the load to start.
             Color.clear
         }
+    }
+
+    /// The whole summary in one column.
+    @ViewBuilder private func page(_ session: SessionRecord) -> some View {
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    heading(session)
+                    trace(session).frame(height: 420)
+                    buttons(session)
+                }
+                .padding(AppMetrics.margin)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
+                heading(session)
+                trace(session).frame(maxHeight: .infinity)
+                buttons(session)
+            }
+            .padding(.horizontal, AppMetrics.margin)
+            .padding(.vertical, 12)
+        }
+    }
+
+    /// Half of a split summary. It scrolls only when its content does not fit.
+    private func pane(@ViewBuilder content: () -> some View) -> some View {
+        let column = VStack(alignment: .leading, spacing: 16, content: content)
+            .padding(.horizontal, AppMetrics.margin)
+            .padding(.vertical, 12)
+        return ViewThatFits(in: .vertical) {
+            column
+            ScrollView { column }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func heading(_ session: SessionRecord) -> some View {

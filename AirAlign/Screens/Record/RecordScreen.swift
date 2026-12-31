@@ -2,6 +2,12 @@
 
 import SwiftUI
 
+/// A session of the list. A value, because its row can move to another pane, or leave,
+/// when the phone folds.
+struct RecordRoute: Hashable {
+    let sessionID: UUID
+}
+
 /// Week grid and session list. Pushed inside a `NavigationStack`.
 struct RecordScreen: View {
     @Environment(AppServices.self) private var services
@@ -11,36 +17,67 @@ struct RecordScreen: View {
     @State private var model = RecordModel()
 
     var body: some View {
-        List {
-            if model.hasFailed {
-                Text("I could not read your record.")
-                    .appFont(.sentence)
-                    .recordRow()
+        DuoSplit(isEnabled: model.pattern != nil && !model.sessions.isEmpty) {
+            list {
+                header
+                week()
+                rows
             }
-            if model.isLoaded, let pattern = model.pattern {
-                headline(pattern)
-                    .recordRow()
-                if !model.sessions.isEmpty, let grid = model.grid {
-                    VStack(alignment: .leading, spacing: 14) {
-                        RecordWeekGrid(grid: grid)
-                        RecordLegend()
-                    }
-                    .padding(.vertical, 14)
-                    .recordRow()
-                    ForEach(Array(model.sessions.enumerated()), id: \.element.id) { index, session in
-                        row(session, index: index)
-                    }
-                }
+        } primary: { arrangement in
+            list {
+                header
+                // Above the fold there is half the height: the week has to fit it.
+                week(compact: arrangement == .stacked)
             }
+        } secondary: { _ in
+            list { rows }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .background(AppColor.paper.ignoresSafeArea())
         .foregroundStyle(AppColor.ink)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: RecordRoute.self) { route in
+            SummaryScreen(sessionID: route.sessionID)
+        }
         // Also runs on coming back from a session.
         .task {
             await model.load(from: services.store)
+        }
+    }
+
+    private func list(@ViewBuilder content: () -> some View) -> some View {
+        List(content: content)
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder private var header: some View {
+        if model.hasFailed {
+            Text("I could not read your record.")
+                .appFont(.sentence)
+                .recordRow()
+        }
+        if model.isLoaded, let pattern = model.pattern {
+            headline(pattern)
+                .recordRow()
+        }
+    }
+
+    @ViewBuilder private func week(compact: Bool = false) -> some View {
+        if model.isLoaded, model.pattern != nil, !model.sessions.isEmpty, let grid = model.grid {
+            VStack(alignment: .leading, spacing: compact ? 8 : 14) {
+                RecordWeekGrid(grid: grid, cellHeight: compact ? 22 : 34)
+                RecordLegend()
+            }
+            .padding(.vertical, compact ? 0 : 14)
+            .recordRow()
+        }
+    }
+
+    @ViewBuilder private var rows: some View {
+        if model.isLoaded, model.pattern != nil, model.grid != nil {
+            ForEach(Array(model.sessions.enumerated()), id: \.element.id) { index, session in
+                row(session, index: index)
+            }
         }
     }
 
@@ -66,9 +103,7 @@ struct RecordScreen: View {
     }
 
     private func row(_ session: SessionSummary, index: Int) -> some View {
-        NavigationLink {
-            SummaryScreen(sessionID: session.id)
-        } label: {
+        NavigationLink(value: RecordRoute(sessionID: session.id)) {
             let layout = typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(spacing: 8))

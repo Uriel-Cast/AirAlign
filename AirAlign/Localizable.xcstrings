@@ -11,6 +11,26 @@
         }
       }
     },
+    "%@ in session" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de sesión"
+          }
+        }
+      }
+    },
+    "%@ in session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de sesión."
+          }
+        }
+      }
+    },
     "%@ in your range" : {
       "localizations" : {
         "es" : {
@@ -2351,6 +2371,16 @@
         }
       }
     },
+    "The record of this session shows here while it runs." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El registro de esta sesión aparece aquí mientras está en marcha."
+          }
+        }
+      }
+    },
     "There was no sound, only vibration. Day to day I wait %lld seconds." : {
       "localizations" : {
         "es" : {
@@ -2407,6 +2437,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta postura se aparta %lld° de tu medida."
+          }
+        }
+      }
+    },
+    "This session" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta sesión"
           }
         }
       }

@@ -21,9 +21,11 @@ nonisolated struct LadderTick: Sendable, Equatable, Identifiable {
 }
 
 nonisolated enum InstrumentLayout {
-    /// Ticks and labels never go above this, under the top bar.
-    static func ladderTopInset(height: CGFloat) -> CGFloat {
-        min(112, height * 0.3)
+    /// Ticks and labels never go above this, under the top bar. `clearance` is what a
+    /// bar really covers at the top, for instruments that reach under it; the half
+    /// height of a ladder number is added to it.
+    static func ladderTopInset(height: CGFloat, clearance: CGFloat = 0) -> CGFloat {
+        max(min(112, height * 0.3), clearance > 0 ? clearance + 12 : 0)
     }
 
     static func ladderTicks(_ geometry: InstrumentGeometry, topInset: CGFloat) -> [LadderTick] {

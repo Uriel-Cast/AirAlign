@@ -11,6 +11,11 @@ nonisolated struct TracePoint: Sendable, Equatable {
 }
 
 nonisolated enum TraceLayout {
+    /// Not corrected, but there is still time to (`AlertRecord.correctionLimit`).
+    static func isPending(_ alert: TraceModel.Alert, duration: TimeInterval) -> Bool {
+        alert.correctedAfter == nil && duration - alert.offset <= AlertRecord.correctionLimit
+    }
+
     /// The angle axis: 0 to at least 30 degrees, more if the session went further.
     static func maximumDegrees(of model: TraceModel) -> Double {
         let samples = model.samples.compactMap(\.self).max() ?? 0

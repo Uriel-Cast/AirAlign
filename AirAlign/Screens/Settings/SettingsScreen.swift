@@ -3,6 +3,14 @@
 import SwiftUI
 import UIKit
 
+/// Where the panel leads. Routes are values because the link that pushed a screen can
+/// move to another pane, or leave, when the phone folds.
+enum SettingsRoute: Hashable {
+    case tap
+    case line
+    case data
+}
+
 /// The settings panel. Pushed inside a `NavigationStack`.
 struct SettingsScreen: View {
     @Environment(AppServices.self) private var services
@@ -22,35 +30,83 @@ struct SettingsScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+        DuoSplit {
+            panel {
                 sentence
-                rockers
+                controls
                     .padding(.top, 20)
-                if settings.notificationOn, permission == .denied {
-                    blockedNotice
-                        .padding(.top, 12)
-                }
-                wait
-                    .padding(.top, 20)
-                tapCard
+                links
                     .padding(.top, 16)
-                divider
-                    .padding(.top, 8)
-                lineRow
-                languageSelector
-                    .padding(.top, 6)
-                divider
-                    .padding(.top, 14)
-                dataRow
             }
-            .padding(.horizontal, AppMetrics.margin)
-            .padding(.bottom, AppMetrics.bottomPadding)
+        } primary: { arrangement in
+            // On the table the sentence stands, to be read, and every control lies down.
+            if arrangement == .stacked {
+                panel { sentence }
+                    .defaultScrollAnchor(.center, for: .alignment)
+            } else {
+                panel {
+                    sentence
+                    controls
+                        .padding(.top, 20)
+                }
+            }
+        } secondary: { arrangement in
+            panel {
+                if arrangement == .stacked {
+                    controls
+                        .padding(.top, 16)
+                }
+                links
+                    .padding(.top, 16)
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .settingsChrome(title: language.string("Settings"))
+        .navigationDestination(for: SettingsRoute.self) { route in
+            switch route {
+            case .tap: SettingsTapScreen()
+            case .line: SettingsLineScreen()
+            case .data: SettingsDataScreen()
+            }
+        }
         .task(id: scenePhase) {
             permission = await services.notifier.authorization()
+        }
+    }
+
+    private func panel(@ViewBuilder content: () -> some View) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0, content: content)
+                .padding(.horizontal, AppMetrics.margin)
+                .padding(.bottom, AppMetrics.bottomPadding)
+                .duoReadableColumn()
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// The rockers and the wheel. One view, so that outer padding applies once.
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            rockers
+            if settings.notificationOn, permission == .denied {
+                blockedNotice
+                    .padding(.top, 12)
+            }
+            wait
+                .padding(.top, 20)
+        }
+    }
+
+    private var links: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            tapCard
+            divider
+                .padding(.top, 8)
+            lineRow
+            languageSelector
+                .padding(.top, 6)
+            divider
+                .padding(.top, 14)
+            dataRow
         }
     }
 
@@ -180,9 +236,7 @@ struct SettingsScreen: View {
     // MARK: Links
 
     private var tapCard: some View {
-        NavigationLink {
-            SettingsTapScreen()
-        } label: {
+        NavigationLink(value: SettingsRoute.tap) {
             HStack(spacing: 12) {
                 Text("Your tap")
                     .appFont(.button)
@@ -200,9 +254,7 @@ struct SettingsScreen: View {
     }
 
     private var lineRow: some View {
-        NavigationLink {
-            SettingsLineScreen()
-        } label: {
+        NavigationLink(value: SettingsRoute.line) {
             SettingsRow(title: Text("Your line"), value: "\(settings.thresholdDegrees)°")
         }
         .buttonStyle(.plain)
@@ -210,9 +262,7 @@ struct SettingsScreen: View {
     }
 
     private var dataRow: some View {
-        NavigationLink {
-            SettingsDataScreen()
-        } label: {
+        NavigationLink(value: SettingsRoute.data) {
             SettingsRow(title: Text("Quiet hours and your data"))
         }
         .buttonStyle(.plain)

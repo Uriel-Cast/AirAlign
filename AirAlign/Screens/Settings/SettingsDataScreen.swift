@@ -31,6 +31,7 @@ struct SettingsDataScreen: View {
             .padding(.horizontal, AppMetrics.margin)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .duoReadableColumn()
         }
         .settingsChrome(title: "")
         .alert(language.string("Delete all data?"), isPresented: $isConfirmingDelete) {

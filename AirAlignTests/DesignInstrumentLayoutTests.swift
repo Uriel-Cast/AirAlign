@@ -25,6 +25,23 @@ struct DesignInstrumentLayoutTests {
         #expect(ticks.allSatisfy { $0.y >= 112 })
     }
 
+    @Test func compactLadderStaysUnderTheToolbar() {
+        // 42 % of an 874 point screen, under a status and navigation bar of 116.
+        let geometry = InstrumentGeometry(height: 367, referenceFraction: 0.74)
+        let inset = InstrumentLayout.ladderTopInset(height: geometry.height, clearance: 116)
+        let numbers = InstrumentLayout.ladderTicks(geometry, topInset: inset).filter(\.showsNumber)
+
+        #expect(inset == 128)
+        #expect(numbers.map(\.degrees) == [5, 10, 15])
+        // Numbers are 24 points tall, centered on their tick.
+        #expect(numbers.allSatisfy { $0.y - 12 >= 116 })
+    }
+
+    @Test func aBarAboveTheUsualInsetChangesNothing() {
+        #expect(InstrumentLayout.ladderTopInset(height: 874, clearance: 62) == 112)
+        #expect(InstrumentLayout.ladderTopInset(height: 874, clearance: 0) == 112)
+    }
+
     @Test(arguments: [(-40.0, -15.0), (12, 12), (90, 40), (.nan, 0)])
     func tiltIsClamped(input: Double, expected: Double) {
         #expect(InstrumentLayout.clampedTilt(input) == expected)
