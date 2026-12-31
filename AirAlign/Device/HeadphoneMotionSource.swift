@@ -26,6 +26,10 @@ final class HeadphoneMotionSource: MotionSource {
     @ObservationIgnored private let broadcaster = EventBroadcaster<MotionEvent>()
     @ObservationIgnored private var state: HeadphoneMotionState
     @ObservationIgnored private var authorizationRequest: Task<MotionAuthorization, Never>?
+    @ObservationIgnored private let restartInterval: Duration
+    @ObservationIgnored private var watchdog: Task<Void, Never>?
+    /// True until data arrives after a start, a connection or a disconnection.
+    @ObservationIgnored private var isAwaitingData = false
 
     /// - Parameters:
     ///   - language: localizes the name used when the system reports none.
@@ -35,8 +39,10 @@ final class HeadphoneMotionSource: MotionSource {
         hardware: (any HeadphoneHardware)? = nil,
         clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         promptTimeout: Duration = .seconds(60),
-        promptPollInterval: Duration = .milliseconds(200)
+        promptPollInterval: Duration = .milliseconds(200),
+        restartInterval: Duration = .seconds(3)
     ) {
+        self.restartInterval = restartInterval
         let hardware = hardware ?? SystemHeadphoneHardware()
         self.hardware = hardware
         self.language = language
@@ -77,11 +83,15 @@ final class HeadphoneMotionSource: MotionSource {
         isRunning = true
         publish(state.startSampling())
         hardware.startSampling()
+        isAwaitingData = true
+        watchForData()
     }
 
     func stop() {
         guard isRunning else { return }
         isRunning = false
+        watchdog?.cancel()
+        watchdog = nil
         hardware.stopSampling()
         publish(state.stopSampling())
     }
@@ -90,7 +100,35 @@ final class HeadphoneMotionSource: MotionSource {
         broadcaster.stream()
     }
 
+    /// Updates asked for while the headphones were away can stay silent for good,
+    /// so they are asked for again until data arrives. Once it has, silence is left
+    /// alone: restarting would throw away samples measured in the background.
+    private func watchForData() {
+        watchdog?.cancel()
+        watchdog = Task { [weak self, restartInterval] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: restartInterval)
+                guard !Task.isCancelled, let self else { return }
+                if isAwaitingData { restartSampling() }
+            }
+        }
+    }
+
+    private func restartSampling() {
+        hardware.stopSampling()
+        hardware.startSampling()
+    }
+
     private func receive(_ signal: HeadphoneSignal) {
+        switch signal {
+        case .sample:
+            isAwaitingData = false
+        case .connection(let isConnected):
+            isAwaitingData = true
+            if isConnected, isRunning { restartSampling() }
+        default:
+            break
+        }
         publish(state.apply(signal, at: currentTime, deviceName: deviceName))
         if signal == .routeChanged { updateDeviceName() }
     }
