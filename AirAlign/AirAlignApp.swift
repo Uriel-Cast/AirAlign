@@ -17,7 +17,15 @@ struct AirAlignApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if let screen = DebugLaunch.screen {
+                DebugScreenHost(screen: screen)
+            } else {
+                MainTabView()
+            }
+            #else
             MainTabView()
+            #endif
         }
         .modelContainer(container)
     }
