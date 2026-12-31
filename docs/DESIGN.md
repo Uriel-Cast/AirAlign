@@ -259,7 +259,7 @@ Se programa el **modo B**. F1 (salvo la notificación) queda fuera hasta medir e
 
 El modo oscuro está propuesto pero sin pantallas dibujadas: revisarlo al programar.
 
-**Tipografía.** Barlow Condensed (600, 700) para palabras de estado, títulos y cifras; Barlow (400, 500, 600) para el resto. Licencia SIL OFL: incluir los archivos y la licencia en el proyecto. Registrar las fuentes en ejecución y usarlas con `relativeTo:` para que crezcan con Dynamic Type. Menús, hojas del sistema y notificaciones usan la fuente del sistema. Frases en mayúscula inicial, sin etiquetas en mayúsculas.
+**Tipografía.** La del sistema (decisión del 2026-12-31: no se incluyen fuentes externas). Anchura condensada para palabras de estado, títulos y cifras; anchura normal para el resto. Con estilos que crecen con Dynamic Type. Las capturas del lienzo usan Barlow: son la referencia de tamaño y jerarquía, no de familia. Frases en mayúscula inicial, sin etiquetas en mayúsculas.
 
 Tamaños base: estado 68–72, título 52, frase 19, botón 18, secundario 16. Botones de 56 pt, cápsula. Márgenes de 24 pt.
 
@@ -288,7 +288,7 @@ El resto se escribe con el mismo tono: primera persona, frases cortas, sin rayas
 | W1 Motor | `Engine/` | Calibración, filtro, máquina de estados, política de avisos, tests | W0 |
 | W2 Dispositivo | `Device/` | Fuente de movimiento real, simulada y de demo; tonos; hápticos; notificaciones; diagnóstico | W0 |
 | W3 Datos | `Data/` | Modelos SwiftData, métricas, patrón horario, exportar y borrar, tests | W0 |
-| W4 Diseño | `DesignSystem2/` | Tokens, fuentes, `AttitudeInstrument`, registro de caja negra, botones, idioma | W0 |
+| W4 Diseño | `DesignSystem2/` | Tokens, tipografía, `AttitudeInstrument`, registro de caja negra, botones, idioma | W0 |
 | W5 Primer minuto | `Screens/Onboarding/` | O1–O6 | W1, W2, W4 |
 | W6 Ahora | `Screens/Now/`, `Screens/Summary/`, `App/` | D1–D6, F2, navegación; retira el código antiguo | W1–W4 |
 | W7 Registro y Ajustes | `Screens/Record/`, `Screens/Settings/` | F3–F7 | W1–W4 |
