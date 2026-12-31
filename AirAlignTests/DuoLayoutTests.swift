@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import AirAlign
 
@@ -83,5 +84,44 @@ struct DuoLayoutTests {
         #expect(DuoLayout.trailingInset(safeArea: 84, isCompactHeight: false) == 84)
         #expect(DuoLayout.trailingInset(safeArea: 62, isCompactHeight: true) == 0)
         #expect(DuoLayout.trailingInset(safeArea: 0, isCompactHeight: false) == 0)
+    }
+}
+
+/// What the open posture adds to the words and to the running record.
+struct DuoPresentationTests {
+    private let language: LanguageStore
+
+    init() {
+        let suite = "DuoPresentationTests.\(UUID().uuidString)"
+        language = LanguageStore(defaults: UserDefaults(suiteName: suite)!, preferredLanguages: ["en"])
+        language.language = .en
+    }
+
+    @Test func duoCalmSentenceSaysTheDurationBesideTheRecord() {
+        var context = NowContext(snapshot: PreviewScenario.inRange.snapshot, deviceName: "AirPods Pro")
+        let alone = NowPresentation(context, language: language)
+        context.saysDuration = true
+        let beside = NowPresentation(context, language: language)
+
+        #expect(alone.message == "Nothing to do.")
+        #expect(beside.message == "\(alone.header) in session.")
+        #expect(beside.header.isEmpty)
+    }
+
+    @Test func duoDurationStaysInTheHeaderWhenTheSentenceSaysSomethingElse() {
+        var context = NowContext(snapshot: PreviewScenario.alerted.snapshot, deviceName: "AirPods Pro")
+        context.saysDuration = true
+
+        #expect(!NowPresentation(context, language: language).header.isEmpty)
+    }
+
+    @Test func duoUncorrectedAlertIsPendingOnlyForAWhile() {
+        let alert = TraceModel.Alert(id: UUID(), offset: 100, peakDegrees: 20, correctedAfter: nil, falseAlarm: false)
+        var corrected = alert
+        corrected.correctedAfter = 5
+
+        #expect(TraceLayout.isPending(alert, duration: 100 + AlertRecord.correctionLimit))
+        #expect(!TraceLayout.isPending(alert, duration: 101 + AlertRecord.correctionLimit))
+        #expect(!TraceLayout.isPending(corrected, duration: 110))
     }
 }

@@ -7,15 +7,40 @@ struct NowScreen: View {
     @Environment(LanguageStore.self) private var language
     @Environment(\.openURL) private var openURL
     @State private var isRecalibrating = false
+    /// Single everywhere but on a roomy or folded screen (DESIGN section 9).
+    @State private var arrangement = DuoArrangement.single
 
     private var session: SessionController { services.session }
 
     var body: some View {
         @Bindable var session = services.session
-        let presentation = NowPresentation(NowContext(services: services), language: language)
+        let presentation = NowPresentation(
+            NowContext(services: services, saysDuration: arrangement == .sideBySide), language: language
+        )
 
         NavigationStack {
-            content(presentation)
+            DuoSplit(onChange: { arrangement = $0 }) {
+                content(presentation)
+            } primary: { arrangement in
+                if arrangement == .stacked {
+                    DuoTableInstrument(presentation: presentation)
+                } else {
+                    content(presentation)
+                        .overlay(alignment: .top) {
+                            if !presentation.header.isEmpty {
+                                DuoPaneHeader(text: presentation.header)
+                            }
+                        }
+                }
+            } secondary: { arrangement in
+                if arrangement == .stacked {
+                    DuoTableBoard(presentation: presentation) {
+                        actions(presentation.actions, on: .ground)
+                    }
+                } else {
+                    DuoSessionPane()
+                }
+            }
                 .toolbar { toolbar(presentation) }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
                 .navigationBarTitleDisplayMode(.inline)
@@ -57,13 +82,16 @@ struct NowScreen: View {
             .accessibilityLabel(Text("Record"))
             .accessibilityIdentifier("now.record")
         }
-        ToolbarItem(placement: .principal) {
-            Text(verbatim: presentation.header)
-                .appFont(.label, size: 17)
-                .foregroundStyle(AppColor.ink)
-                .lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .accessibilityIdentifier("now.header")
+        // A centered title would sit on the fold, so two panes draw it in their own.
+        if arrangement == .single {
+            ToolbarItem(placement: .principal) {
+                Text(verbatim: presentation.header)
+                    .appFont(.label, size: 17)
+                    .foregroundStyle(AppColor.ink)
+                    .lineLimit(1)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .accessibilityIdentifier("now.header")
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             NavigationLink {

@@ -15,10 +15,13 @@ struct NowContext {
     var offer: SessionController.Offer?
     var isFalseAlarmNoted = false
     var wasTooShort = false
+    /// The record sits beside the instrument (U2): the calm sentence says how long the
+    /// session has run, and the header above it goes.
+    var saysDuration = false
 }
 
 extension NowContext {
-    init(services: AppServices) {
+    init(services: AppServices, saysDuration: Bool = false) {
         let session = services.session
         self.init(
             snapshot: session.snapshot,
@@ -30,7 +33,8 @@ extension NowContext {
             alertChannels: session.alertChannels,
             offer: session.offer,
             isFalseAlarmNoted: session.isFalseAlarmNoted,
-            wasTooShort: session.wasTooShort
+            wasTooShort: session.wasTooShort,
+            saysDuration: saysDuration
         )
     }
 }
@@ -63,12 +67,14 @@ struct NowPresentation {
     var titleSize: CGFloat = 72
     var instrument = InstrumentModel()
     var actions: Actions = .start(isEnabled: false)
+    var isSessionActive = false
 
     /// Height of the wings on this screen, 440 of 874.
     static let referenceFraction = 440.0 / 874
 
     init(_ context: NowContext, language: LanguageStore) {
-        if context.snapshot.phase.isSessionActive {
+        isSessionActive = context.snapshot.phase.isSessionActive
+        if isSessionActive {
             describeSession(context, language)
         } else {
             describeReady(context, language)
@@ -163,7 +169,9 @@ struct NowPresentation {
         switch snapshot.phase {
         case .inRange:
             title = language.string("In your range")
-            message = language.string("Nothing to do.")
+            message = context.saysDuration
+                ? language.string("\(header) in session.")
+                : language.string("Nothing to do.")
         case .lookingDown:
             title = language.string("Looking down")
             titleSize = 68
@@ -198,6 +206,10 @@ struct NowPresentation {
             actions = .offerRecalibration
         case nil:
             break
+        }
+
+        if context.saysDuration, message == language.string("\(header) in session.") {
+            header = ""
         }
     }
 
