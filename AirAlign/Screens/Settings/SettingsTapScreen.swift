@@ -20,11 +20,43 @@ struct SettingsTapScreen: View {
     private var settings: AppSettings { services.settings }
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content(padHeight: nil)
-            // Large text: everything scrolls and the circle shrinks, leaving margins to
-            // scroll from.
-            ScrollView { content(padHeight: 250) }
+        DuoSplit {
+            ViewThatFits(in: .vertical) {
+                content(padHeight: nil)
+                // Large text: everything scrolls and the circle shrinks, leaving margins
+                // to scroll from.
+                ScrollView { content(padHeight: 250) }
+            }
+        } primary: { arrangement in
+            pane {
+                intro
+                if arrangement == .stacked {
+                    taps
+                    soundChoice
+                        .padding(.top, 14)
+                    presets
+                        .padding(.top, 12)
+                } else {
+                    soundChoice
+                        .padding(.top, 14)
+                    presets
+                        .padding(.top, 12)
+                    actions
+                        .padding(.top, 14)
+                }
+            }
+        } secondary: { arrangement in
+            // The circle is struck where the hand rests: below on the table, else aside.
+            pane {
+                pad
+                    .frame(minHeight: 200, maxHeight: .infinity)
+                if arrangement == .stacked {
+                    actions
+                        .padding(.top, 8)
+                } else {
+                    taps
+                }
+            }
         }
         .settingsChrome(title: "")
         .onAppear {
@@ -38,23 +70,11 @@ struct SettingsTapScreen: View {
 
     private func content(padHeight: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Tap your rhythm")
-                .appFont(.title)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text("Tap the circle with any rhythm you like. You will feel it on your iPhone and hear it in your AirPods.")
-                .appFont(.sentence)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+            intro
             pad
                 .frame(minHeight: padHeight ?? 230, idealHeight: padHeight ?? 230, maxHeight: padHeight ?? .infinity)
                 .frame(maxWidth: .infinity)
-            SettingsRhythmTimeline(offsets: recorder.offsets, litTap: litTap)
-            Text(verbatim: count)
-                .appFont(.caption)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-                .accessibilityIdentifier("settings.tap.count")
+            taps
             soundChoice
                 .padding(.top, 14)
             presets
@@ -64,6 +84,39 @@ struct SettingsTapScreen: View {
         }
         .padding(.horizontal, AppMetrics.margin)
         .padding(.bottom, 12)
+    }
+
+    /// Half of a split screen. It scrolls only when its content does not fit.
+    private func pane(@ViewBuilder content: () -> some View) -> some View {
+        let column = VStack(alignment: .leading, spacing: 0, content: content)
+            .padding(.horizontal, AppMetrics.margin)
+            .padding(.bottom, 12)
+        return ViewThatFits(in: .vertical) {
+            column
+            ScrollView { column }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder private var intro: some View {
+        Text("Tap your rhythm")
+            .appFont(.title)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        Text("Tap the circle with any rhythm you like. You will feel it on your iPhone and hear it in your AirPods.")
+            .appFont(.sentence)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+    }
+
+    /// The strikes so far.
+    @ViewBuilder private var taps: some View {
+        SettingsRhythmTimeline(offsets: recorder.offsets, litTap: litTap)
+        Text(verbatim: count)
+            .appFont(.caption)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+            .accessibilityIdentifier("settings.tap.count")
     }
 
     // MARK: The circle
