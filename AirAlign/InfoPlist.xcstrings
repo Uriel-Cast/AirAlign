@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSMotionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirAlign uses AirPods motion data to monitor your head posture in real time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirAlign usa el movimiento de tus AirPods para medir la postura de tu cabeza en tiempo real."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
