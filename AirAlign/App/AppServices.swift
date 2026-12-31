@@ -19,6 +19,9 @@ final class AppServices {
     let language: LanguageStore
     /// Non-nil only for the in-memory services used by previews and `-screen`.
     let previewScenario: PreviewScenario?
+    /// Set while a calibration capture is on screen, so a running session does not
+    /// measure the deliberate slump.
+    var isCalibrating = false
 
     @ObservationIgnored private let engineFactory: EngineFactory
     @ObservationIgnored private let demoMotionFactory: DemoMotionFactory
