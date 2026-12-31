@@ -10,6 +10,9 @@ struct AttitudeInstrument: View {
     var limitAdjustment: LimitAdjustment?
     /// Post a VoiceOver announcement when the state changes (never per degree).
     var announcesStateChanges: Bool
+    /// Width on the right that the value capsule, the handle and the water mark keep
+    /// clear, for side bars such as the closed iPhone Duo's (about 72).
+    var trailingInset: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(LanguageStore.self) private var language
@@ -17,10 +20,16 @@ struct AttitudeInstrument: View {
     /// Values held for one second under Reduce Motion.
     @State private var stepped: SteppedValues?
 
-    init(model: InstrumentModel, limitAdjustment: LimitAdjustment? = nil, announcesStateChanges: Bool = true) {
+    init(
+        model: InstrumentModel,
+        limitAdjustment: LimitAdjustment? = nil,
+        announcesStateChanges: Bool = true,
+        trailingInset: CGFloat = 0
+    ) {
         self.model = model
         self.limitAdjustment = limitAdjustment
         self.announcesStateChanges = announcesStateChanges
+        self.trailingInset = trailingInset
         _latest = State(initialValue: LatestModel(model))
     }
 
@@ -30,7 +39,7 @@ struct AttitudeInstrument: View {
             let size = proxy.size
             let geometry = InstrumentGeometry(height: size.height, referenceFraction: shown.referenceFraction)
             ZStack(alignment: .topLeading) {
-                InstrumentFace(model: shown, geometry: geometry, size: size)
+                InstrumentFace(model: shown, geometry: geometry, size: size, trailingInset: trailingInset)
                     .animation(reduceMotion ? nil : .linear(duration: 0.12), value: motion(of: shown))
                     .animation(.easeInOut(duration: 0.25), value: shown.field)
                     .accessibilityElement(children: .ignore)
@@ -39,7 +48,7 @@ struct AttitudeInstrument: View {
                     .accessibilityAddTraits(.updatesFrequently)
 
                 if let limitAdjustment, shown.field != .off {
-                    LimitHandle(adjustment: limitAdjustment, geometry: geometry, width: size.width)
+                    LimitHandle(adjustment: limitAdjustment, geometry: geometry, width: size.width - trailingInset)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -168,7 +177,10 @@ private struct InstrumentFace: View {
     let model: InstrumentModel
     let geometry: InstrumentGeometry
     let size: CGSize
+    let trailingInset: CGFloat
 
+    /// The right edge for objects that must stay visible.
+    private var trailing: CGFloat { size.width - trailingInset }
     private var topInset: CGFloat { InstrumentLayout.ladderTopInset(height: size.height) }
     private var isOff: Bool { model.field == .off }
     /// The water mark, unless it would end up under the top bar.
@@ -200,7 +212,7 @@ private struct InstrumentFace: View {
             slumpLine
             if model.showsLimitHandle, let limitY {
                 LimitHandleShapeView()
-                    .position(x: size.width - 52, y: limitY)
+                    .position(x: trailing - 52, y: limitY)
             }
             valueTag
             wings
@@ -234,7 +246,7 @@ private struct InstrumentFace: View {
                 Text("you drop to \(Int(slump.rounded()))°")
                     .appFont(.label)
                     .lineLimit(1)
-                    .frame(width: max(0, size.width - 96), height: 40, alignment: .bottomTrailing)
+                    .frame(width: max(0, trailing - 96), height: 40, alignment: .bottomTrailing)
                     .offset(y: slumpY - 48)
             }
         }
@@ -280,7 +292,7 @@ private struct InstrumentFace: View {
 
     @ViewBuilder private var slumpLine: some View {
         if let slumpY {
-            let line = LevelLine(y: slumpY, from: size.width - 150, to: size.width - 16)
+            let line = LevelLine(y: slumpY, from: trailing - 150, to: trailing - 16)
             line.stroke(AppColor.outline, lineWidth: 8)
             line.stroke(AppColor.ref, lineWidth: 5)
         }
@@ -288,7 +300,7 @@ private struct InstrumentFace: View {
 
     @ViewBuilder private var valueTag: some View {
         if model.showsValue, !isOff {
-            let x = size.width - 50
+            let x = trailing - 50
             let edge = InstrumentLayout.edgeY(atX: x, width: size.width, tilt: model.tilt, roll: model.roll, geometry: geometry)
             Text(verbatim: "\(Int(InstrumentLayout.clampedTilt(model.tilt).rounded()))°")
                 .appFont(.value)

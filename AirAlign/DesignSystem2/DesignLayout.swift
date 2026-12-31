@@ -91,6 +91,7 @@ struct InstrumentScreen<Bottom: View>: View {
     private let model: InstrumentModel
     private let limitAdjustment: LimitAdjustment?
     private let announcesStateChanges: Bool
+    private let trailingInset: CGFloat
     private let bottom: Bottom
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -99,11 +100,13 @@ struct InstrumentScreen<Bottom: View>: View {
         model: InstrumentModel,
         limitAdjustment: LimitAdjustment? = nil,
         announcesStateChanges: Bool = true,
+        trailingInset: CGFloat = 0,
         @ViewBuilder bottom: () -> Bottom
     ) {
         self.model = model
         self.limitAdjustment = limitAdjustment
         self.announcesStateChanges = announcesStateChanges
+        self.trailingInset = trailingInset
         self.bottom = bottom()
     }
 
@@ -144,6 +147,11 @@ struct InstrumentScreen<Bottom: View>: View {
     }
 
     private func instrument(_ model: InstrumentModel) -> some View {
-        AttitudeInstrument(model: model, limitAdjustment: limitAdjustment, announcesStateChanges: announcesStateChanges)
+        AttitudeInstrument(
+            model: model,
+            limitAdjustment: limitAdjustment,
+            announcesStateChanges: announcesStateChanges,
+            trailingInset: trailingInset
+        )
     }
 }
