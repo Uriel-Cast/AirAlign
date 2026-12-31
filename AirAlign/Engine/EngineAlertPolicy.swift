@@ -11,6 +11,8 @@ nonisolated struct EngineAlertPolicy: Sendable {
     /// Alerts since the last time the user was back in range.
     private(set) var episode: [UUID] = []
     private var silentUntil: TimeInterval = 0
+    /// The silence asked for with a false alarm, which a correction does not lift.
+    private var falseAlarmSilentUntil: TimeInterval = 0
     private var cycleStarts: [TimeInterval] = []
     private var ignoredCycles = 0
     private var lastIgnoredAlert: UUID?
@@ -47,9 +49,10 @@ nonisolated struct EngineAlertPolicy: Sendable {
         return ignoredCycles == EngineTuning.ignoredCycleLimit
     }
 
-    /// The user is back in range.
+    /// The user is back in range: the next slump deserves a normal wait.
     mutating func correct() {
         ignoredCycles = 0
+        silentUntil = falseAlarmSilentUntil
         interrupt()
     }
 
@@ -68,13 +71,15 @@ nonisolated struct EngineAlertPolicy: Sendable {
     /// The user answered with a snooze, so nothing was ignored.
     mutating func snooze() {
         silentUntil = 0
+        falseAlarmSilentUntil = 0
         ignoredCycles = 0
         cancelRepeat()
     }
 
     /// Returns `true` when it is time to offer a new calibration.
     mutating func markFalseAlarm(_ alert: UUID, at time: TimeInterval) -> Bool {
-        silentUntil = max(silentUntil, time + EngineTuning.silenceAfterFalseAlarm)
+        falseAlarmSilentUntil = time + EngineTuning.silenceAfterFalseAlarm
+        silentUntil = max(silentUntil, falseAlarmSilentUntil)
         cancelRepeat()
         episode.removeAll { $0 == alert }
         if lastIgnoredAlert == alert {

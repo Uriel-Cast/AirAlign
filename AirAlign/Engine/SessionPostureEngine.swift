@@ -26,6 +26,7 @@ nonisolated struct SessionPostureEngine: PostureEngine {
     private var acceptedPitch: Double?
     private var centerRoll = 0.0
     private var centerYaw = 0.0
+    private var turnedSince: TimeInterval?
 
     // Pauses
     private var pauseCauses: [PauseReason] = []
@@ -258,6 +259,7 @@ nonisolated struct SessionPostureEngine: PostureEngine {
             journal?.measure(kind, from: measuredUntil, to: now)
             journal?.addTilt(tilt, at: now)
             measuredUntil = now
+            followHeadTurn()
             advanceCountdown(from: previousSignal)
             evaluatePosture(&effects)
         }
@@ -291,6 +293,7 @@ nonisolated struct SessionPostureEngine: PostureEngine {
         neutralPitch = pose.pitch
         centerRoll = pose.roll
         centerYaw = pose.yaw
+        turnedSince = nil
         centering.reset()
         measuredUntil = now
         isCounting = false
@@ -307,6 +310,19 @@ nonisolated struct SessionPostureEngine: PostureEngine {
     private var isHeadTurned: Bool {
         guard phase.isMeasuring, let pose = filter.pose else { return false }
         return abs(EngineAngle.wrapped(pose.yaw - centerYaw)) > EngineTuning.headTurnDegrees
+    }
+
+    private mutating func followHeadTurn() {
+        guard isHeadTurned, let pose = filter.pose else {
+            turnedSince = nil
+            return
+        }
+        let since = turnedSince ?? now
+        turnedSince = since
+        if now - since >= EngineTuning.headTurnRecenterSeconds - EngineTuning.timeTolerance {
+            centerYaw = pose.yaw
+            turnedSince = nil
+        }
     }
 
     private var isQuiet: Bool {
@@ -552,7 +568,8 @@ nonisolated struct SessionPostureEngine: PostureEngine {
         policy.interrupt()
         change(to: .ended, &effects)
         if let record = journal?.record {
-            let discard = time < PostureRules.minimumSessionSeconds - EngineTuning.timeTolerance
+            // Paused time does not count: a session needs a minute of measured posture.
+            let discard = record.measuredSeconds < PostureRules.minimumSessionSeconds - EngineTuning.timeTolerance
             effects.append(.ended(record, discard: discard))
         }
     }

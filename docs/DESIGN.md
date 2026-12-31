@@ -169,7 +169,7 @@ Tono corto generado por código, repetido con el ritmo del usuario. Sonidos: "Go
 
 - Entre T−3 y T, estando fuera, sigue fuera. Por debajo de T−3 la cuenta se congela hasta cumplir los 3 s.
 - Posponer no es un estado: se sigue midiendo y registrando. Al acabar, la cuenta empieza de cero.
-- Sesiones de menos de 60 s se descartan.
+- Las sesiones con menos de 60 s medidos (sin contar pausas) se descartan.
 - Si la app muere, al abrirla se cierra la sesión en la última muestra guardada.
 
 ## 6. Reglas del motor
@@ -195,12 +195,12 @@ Tono corto generado por código, repetido con el ritmo del usuario. Sonidos: "Go
 3. Si sigue fuera tras el silencio, la cuenta empieza otra vez.
 4. Tres ciclos sin corregir: 600 s de silencio y ofrecer pausar.
 5. Máximo 6 ciclos por hora móvil.
-6. Corregir reinicia el contador de ciclos ignorados.
+6. Corregir reinicia el contador de ciclos ignorados y termina el silencio pendiente (no el de una falsa alarma).
 7. `Falsa alarma`: marca el aviso, silencio de 180 s; con 3 en una sesión, proponer recalibrar.
 
 Horas de silencio: miden, no suenan ni vibran.
 
-**Pausas.** Caminando: `CMHeadphoneActivityManager`. Cabeza girada más de 40° respecto al centrado: la cuenta se congela, sin pausar.
+**Pausas.** Caminando: `CMHeadphoneActivityManager`. Cabeza girada más de 40° respecto al centrado: la cuenta se congela, sin pausar; a los 30 s seguidos esa dirección pasa a ser el nuevo frente.
 
 ## 7. Datos y métricas
 

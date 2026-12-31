@@ -88,7 +88,7 @@ struct EngineAlertRuleTests {
         #expect(abs((driver.snapshot.countdownProgress ?? 0) - 0.5) < 0.05)
     }
 
-    @Test func theSilenceAfterARepeatOutlivesACorrection() {
+    @Test func aCorrectionEndsTheSilenceAfterARepeat() {
         var driver = EngineDriver.started()
         driver.hold(22, for: 52)
         driver.hold(0, for: 6)
@@ -96,8 +96,8 @@ struct EngineAlertRuleTests {
 
         driver.hold(22, for: 205)
 
-        // Silent until 230, then the usual wait.
-        expectTimes(driver.alertTimes(level: 1), [30, 260])
+        // Corrected, so the new slump gets the usual wait from second 58.
+        expectTimes(driver.alertTimes(level: 1).prefix(2).map { $0 }, [30, 88])
     }
 
     @Test func correctingResetsTheIgnoredCycles() {
@@ -286,16 +286,17 @@ struct EngineAlertRuleTests {
         driver.hold(22, for: 15, yaw: 30)
         #expect(!driver.snapshot.isHeadTurned)
 
-        driver.hold(22, for: 60, yaw: 70)
+        driver.hold(22, for: 25, yaw: 70)
         #expect(driver.snapshot.isHeadTurned)
         #expect(driver.snapshot.phase == .lookingDown)
         #expect(driver.alertTimes(level: 1).isEmpty)
         #expect((driver.snapshot.countdownProgress ?? 0) < 0.55)
 
-        driver.hold(22, for: 20, yaw: 0)
+        driver.hold(22, for: 25, yaw: 70)
 
-        // Frozen for about a minute, then it goes on from where it was.
-        expectTimes(driver.alertTimes(level: 1), [90])
+        // Frozen for 30 s, then that direction is the new front and counting goes on.
+        #expect(!driver.snapshot.isHeadTurned)
+        expectTimes(driver.alertTimes(level: 1), [60])
     }
 
     @Test func headTurnIsMeasuredFromCenterAcrossTheSeam() {

@@ -213,14 +213,24 @@ struct EngineSessionRuleTests {
         #expect(driver.corrections.isEmpty)
     }
 
-    @Test func tenMinutesPausedEndsTheSession() {
+    @Test func aSessionWithoutAMeasuredMinuteIsDiscarded() {
         var driver = EngineDriver.started()
-        driver.hold(0, for: 60)
+        driver.hold(0, for: 20)
 
         driver.silence(for: 700)
 
         #expect(driver.snapshot.phase == .ended)
-        expectTimes(driver.transitionTimes(to: .ended), [660])
+        #expect(driver.endedEffects.first?.discard == true)
+    }
+
+    @Test func tenMinutesPausedEndsTheSession() {
+        var driver = EngineDriver.started()
+        driver.hold(0, for: 90)
+
+        driver.silence(for: 700)
+
+        #expect(driver.snapshot.phase == .ended)
+        expectTimes(driver.transitionTimes(to: .ended), [690])
         #expect(driver.record.endReason == .pausedTooLong)
         let pauseStart = driver.record.segments.last!.start
         #expect(abs(driver.record.end!.timeIntervalSince(pauseStart) - 600) < 0.001)
@@ -255,10 +265,11 @@ struct EngineSessionRuleTests {
 
     // MARK: End
 
-    @Test(arguments: [(50.0, true), (62.0, false)])
-    func shortSessionsAreDiscarded(seconds: Double, discard: Bool) {
+    // The argument is measured time: the two centering seconds do not count.
+    @Test(arguments: [(58.0, true), (62.0, false)])
+    func shortSessionsAreDiscarded(measured: Double, discard: Bool) {
         var driver = EngineDriver.started()
-        driver.hold(0, for: seconds - 2.04)
+        driver.hold(0, for: measured)
 
         driver.send(.end(at: driver.time))
 

@@ -12,6 +12,8 @@ nonisolated enum EngineTuning {
     static let signalTimeout: TimeInterval = 3
     static let walkingDelay: TimeInterval = 3
     static let headTurnDegrees = 40.0
+    /// Turned this long, that is the new front: sensor drift must not mute the app.
+    static let headTurnRecenterSeconds: TimeInterval = 30
     static let postureDifferenceDegrees = 10.0
     /// Above this standard deviation the head is not still.
     static let stillDeviationDegrees = 3.0
