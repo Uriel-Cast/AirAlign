@@ -2,10 +2,24 @@ import SwiftUI
 
 /// One session. With `onDone` it was just finished and is presented full screen;
 /// without it, it is a detail pushed from the record. The presenter provides the
-/// `NavigationStack`. Placeholder.
+/// `NavigationStack`.
 struct SummaryScreen: View {
     let sessionID: UUID
     let onDone: (() -> Void)?
+
+    @Environment(AppServices.self) private var services
+    @Environment(LanguageStore.self) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    @State private var session: SessionRecord?
+    @State private var isLoaded = false
+    @State private var isAskingWhatToChange = false
+    @State private var isRecalibrating = false
+    /// Set after choosing to wait longer, to confirm it.
+    @State private var chosenWait: Int?
+
+    /// The wait offered to someone the alerts bothered.
+    static let longerWait = 60
 
     init(sessionID: UUID, onDone: (() -> Void)? = nil) {
         self.sessionID = sessionID
@@ -13,10 +27,139 @@ struct SummaryScreen: View {
     }
 
     var body: some View {
-        Text(verbatim: "SummaryScreen")
+        content
+            .foregroundStyle(AppColor.ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(AppColor.paper.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: sessionID) {
+                session = try? await services.store.session(id: sessionID)
+                isLoaded = true
+            }
+            .fullScreenCover(isPresented: $isRecalibrating) {
+                RecalibrationFlow { isRecalibrating = false }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let session {
+            if typeSize.isAccessibilitySize {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        heading(session)
+                        trace(session).frame(height: 420)
+                        buttons(session)
+                    }
+                    .padding(AppMetrics.margin)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 16) {
+                    heading(session)
+                    trace(session).frame(maxHeight: .infinity)
+                    buttons(session)
+                }
+                .padding(.horizontal, AppMetrics.margin)
+                .padding(.vertical, 12)
+            }
+        } else if isLoaded {
+            VStack(spacing: 24) {
+                Text("This session is not saved.")
+                    .appFont(.sentence)
+                if let onDone {
+                    AppButton("Done", on: .paper, action: onDone)
+                        .accessibilityIdentifier("summary.done")
+                }
+            }
+            .padding(AppMetrics.margin)
+            .frame(maxHeight: .infinity)
+        } else {
+            // Something has to be on screen for the load to start.
+            Color.clear
+        }
+    }
+
+    private func heading(_ session: SessionRecord) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: Self.title(of: session, language: language))
+                .appFont(.title, size: 46)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("summary.title")
+            Text(verbatim: Self.sentence(of: session, language: language))
+                .appFont(.sentence)
+                .foregroundStyle(AppColor.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func trace(_ session: SessionRecord) -> some View {
+        BlackBoxTrace(model: TraceModel(session: session))
+            // Beyond this the pause labels run into the alert notes. VoiceOver reads them all.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    @ViewBuilder private func buttons(_ session: SessionRecord) -> some View {
+        if let onDone {
+            VStack(spacing: 4) {
+                if let chosenWait {
+                    Text("From now on I will wait \(chosenWait) seconds.")
+                        .appFont(.secondary)
+                        .foregroundStyle(AppColor.inkSecondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 8)
+                }
+                AppButton("Done", on: .paper, action: onDone)
+                    .accessibilityIdentifier("summary.done")
+                if !session.alerts.isEmpty {
+                    AppButton("The alerts bothered me", kind: .plain, on: .paper) {
+                        isAskingWhatToChange = true
+                    }
+                    .accessibilityIdentifier("summary.bothered")
+                    .confirmationDialog("What should change?", isPresented: $isAskingWhatToChange, titleVisibility: .visible) {
+                        changes
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var changes: some View {
+        if services.settings.waitSeconds < Self.longerWait {
+            Button("Wait 60 seconds before alerting") {
+                services.updateSettings { $0.waitSeconds = Self.longerWait }
+                chosenWait = Self.longerWait
+            }
+            .accessibilityIdentifier("summary.wait")
+        }
+        Button("Measure again") { isRecalibrating = true }
+            .accessibilityIdentifier("summary.recalibrate")
+        Button("Cancel", role: .cancel) {}
+    }
+
+    // MARK: - Words
+
+    /// "5 minutes out of your range".
+    static func title(of session: SessionRecord, language: LanguageStore) -> String {
+        let seconds = session.outSeconds
+        let minutes = Int((seconds / 60).rounded())
+        if seconds < 1 { return language.string("All in your range") }
+        if seconds < 60 { return language.string("Under a minute out of your range") }
+        if minutes == 1 { return language.string("1 minute out of your range") }
+        return language.string("\(minutes) minutes out of your range")
+    }
+
+    /// "Of 42 min measured, between 10:02 and 10:47."
+    static func sentence(of session: SessionRecord, language: LanguageStore) -> String {
+        language.string(
+            "Of \(language.duration(session.measuredSeconds)) measured, between \(language.time(session.start)) and \(language.time(session.lastKnownDate))."
+        )
     }
 }
 
 #Preview {
-    SummaryScreen(sessionID: PreviewData.summarySessionID).appServices(.preview)
+    NavigationStack {
+        SummaryScreen(sessionID: PreviewData.summarySessionID, onDone: {})
+    }
+    .appServices(.preview)
 }
