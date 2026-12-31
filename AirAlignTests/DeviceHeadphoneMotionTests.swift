@@ -9,12 +9,14 @@ private final class FakeHeadphoneHardware: HeadphoneHardware {
     /// Applied by `startSampling`, like the user answering the prompt.
     var promptAnswer: MotionAuthorization?
     private(set) var isSampling = false
+    private(set) var startCount = 0
     private var handler: ((HeadphoneSignal) -> Void)?
 
     func observe(_ handler: @escaping (HeadphoneSignal) -> Void) { self.handler = handler }
 
     func startSampling() {
         isSampling = true
+        startCount += 1
         if let promptAnswer { authorization = promptAnswer }
     }
 
@@ -153,6 +155,52 @@ struct DeviceHeadphoneSourceTests {
             if events.count == count { break }
         }
         return events
+    }
+
+    private func waitForStarts(_ count: Int, of hardware: FakeHeadphoneHardware) async {
+        for _ in 0..<500 where hardware.startCount < count {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @Test func asksAgainWhileNoDataArrives() async {
+        let hardware = FakeHeadphoneHardware()
+        let source = HeadphoneMotionSource(hardware: hardware, restartInterval: .milliseconds(20))
+        source.start()
+
+        await waitForStarts(3, of: hardware)
+
+        #expect(hardware.startCount >= 3)
+        #expect(hardware.isSampling)
+        source.stop()
+    }
+
+    @Test func stopsAskingOnceDataArrivesOrTheSourceStops() async throws {
+        let hardware = FakeHeadphoneHardware()
+        let source = HeadphoneMotionSource(hardware: hardware, restartInterval: .milliseconds(20))
+        source.start()
+        hardware.send(.sample(sample(1)))
+        let afterData = hardware.startCount
+
+        try await Task.sleep(for: .milliseconds(120))
+        #expect(hardware.startCount == afterData)
+
+        source.stop()
+        hardware.send(.connection(false))
+        try await Task.sleep(for: .milliseconds(120))
+        #expect(hardware.startCount == afterData)
+        #expect(!hardware.isSampling)
+    }
+
+    @Test func aConnectionRestartsTheUpdates() {
+        let hardware = FakeHeadphoneHardware()
+        let source = HeadphoneMotionSource(hardware: hardware, restartInterval: .seconds(60))
+        source.start()
+
+        hardware.send(.connection(true))
+
+        #expect(hardware.startCount == 2)
+        source.stop()
     }
 
     @Test func reportsNoDeviceUntilTheSystemDoes() {
