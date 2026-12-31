@@ -105,8 +105,14 @@ struct SettingsDataScreen: View {
             }
             .appButtonStyle(.secondary)
             .accessibilityIdentifier("settings.data.export")
+            // A running session would be saved again, with the measure just deleted.
             AppButton("Delete all data", kind: .plain) { isConfirmingDelete = true }
+                .disabled(services.session.isSessionActive)
+                .opacity(services.session.isSessionActive ? 0.5 : 1)
                 .accessibilityIdentifier("settings.data.delete")
+            if services.session.isSessionActive {
+                caption("End your session before deleting.")
+            }
             if let outcome {
                 Text(outcome == .deleted ? "Your data is deleted." : "I could not delete your data. Try again.")
                     .appFont(.label)
@@ -125,6 +131,8 @@ struct SettingsDataScreen: View {
         Task {
             do {
                 try await services.store.deleteAllData()
+                await services.session.reloadCalibration()
+                await services.session.refreshToday()
                 outcome = .deleted
                 AccessibilityNotification.Announcement(language.string("Your data is deleted.")).post()
             } catch {

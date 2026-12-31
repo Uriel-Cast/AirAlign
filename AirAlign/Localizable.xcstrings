@@ -631,6 +631,16 @@
         }
       }
     },
+    "End your session before deleting." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la sesión antes de borrar."
+          }
+        }
+      }
+    },
     "Events" : {
       "localizations" : {
         "es" : {
