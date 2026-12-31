@@ -53,8 +53,8 @@ Las pantallas empujadas navegan por valor (`NowRoute`, `SettingsRoute`, `RecordR
 - **Primer uso.** La conexión es una lista de tres pasos que se marcan solos: permiso, AirPods en el iPhone y "mueve la cabeza". La calibración muestra un tubo de agua que se llena, con los segundos en grande; si te mueves, espera. Sin AirPods hay una demo que no guarda nada.
 - **Ahora.** La gota, la palabra de estado y los botones.
 - **Resumen.** Porcentaje en tu zona y el recorrido de la sesión con cada aviso.
-- **Registro.** Rejilla de 7 días por hora (8 a 20) hecha de gotas, y la lista de sesiones.
-- **Ajustes.** Una frase que dice qué va a pasar; tres interruptores en forma de gota (apagada duerme, encendida se llena y su icono actúa); la rueda de espera (10 a 90 s, 30 por defecto); y las entradas en bloques separados.
+- **Registro.** Rejilla de 7 días por hora (8 a 20) donde cada hora es una marca que se inclina más entre más tiempo pasaste mirando abajo, y la lista de sesiones.
+- **Ajustes.** Tres interruptores en forma de gota (apagada duerme, encendida se llena y su icono actúa); la rueda de espera (10 a 90 s, 30 por defecto); y las entradas en bloques separados.
 - **Ritmo del aviso.** Se golpea un círculo con hasta 6 golpes en 2,5 s, o se elige uno hecho. El ritmo guardado es el aviso.
 
 ### Vocabulario háptico
@@ -73,7 +73,7 @@ Con Core Haptics, detrás de un protocolo para poder probarlo. Respetar los ajus
 | Aviso de postura | el ritmo del usuario (0,9; 0,5) |
 | Volver a la zona tras un aviso | un toque muy suave |
 
-**Límite real:** los AirPods no vibran y el iPhone solo puede tocar un patrón propio con la app en primer plano. En segundo plano o con la pantalla bloqueada queda la vibración estándar de la notificación. La app lo dice en la frase de Ajustes; no lo disimules.
+**Límite real:** los AirPods no vibran y el iPhone solo puede tocar un patrón propio con la app en primer plano. En segundo plano o con la pantalla bloqueada queda la vibración estándar de la notificación. Hoy la pantalla de Ajustes no lo explica.
 
 ### Sonido
 
@@ -82,7 +82,7 @@ Tono corto generado por código, repetido con el ritmo del usuario. Sonidos: "Go
 ### Idioma
 
 - `AppLanguage`: `system`, `es`, `en`, guardado en `UserDefaults`.
-- La elección se aplica a toda la interfaz sin reiniciar (entorno `locale` y el paquete de idioma correspondiente), también a textos creados fuera de una vista: notificaciones, frase de Ajustes, VoiceOver.
+- La elección se aplica a toda la interfaz sin reiniciar (entorno `locale` y el paquete de idioma correspondiente), también a textos creados fuera de una vista: notificaciones, VoiceOver.
 - Con `system`, seguir el idioma del sistema, con `en` como respaldo.
 - Fechas, números y duraciones se formatean con la misma `Locale`.
 

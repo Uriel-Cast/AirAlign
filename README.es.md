@@ -41,7 +41,7 @@
 ## Hazla tuya
 
 <p align="center">
-<picture><source media="(max-width: 899px)" srcset="docs/img/es/tuyo-m.svg"><img src="docs/img/es/tuyo.svg" width="100%" alt="Ritmo del aviso. Marca el ritmo con el que quieres que te avise. Interruptores que lo actúan. La bocina lanza ondas, el teléfono se sacude y la campana suena. El registro de la semana. Cada hora es una gota: entre más cálida, más te encorvaste. Español e inglés. Se cambia dentro de la app, sin tocar el idioma del iPhone."></picture>
+<picture><source media="(max-width: 899px)" srcset="docs/img/es/tuyo-m.svg"><img src="docs/img/es/tuyo.svg" width="100%" alt="Ritmo del aviso. Marca el ritmo con el que quieres que te avise. Interruptores que lo actúan. La bocina lanza ondas, el teléfono se sacude y la campana suena. El registro de la semana. Cada hora es una marca: entre más acostada y cálida, más te encorvaste. Español e inglés. Se cambia dentro de la app, sin tocar el idioma del iPhone."></picture>
 </p>
 
 > [!NOTE]

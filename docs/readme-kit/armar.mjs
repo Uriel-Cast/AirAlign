@@ -37,7 +37,7 @@ const TEXTOS = {
     tuyo: [
       ['Your alert rhythm', 'Tap the rhythm you want to be alerted with.'],
       ['Switches that act it out', 'The speaker sends waves, the phone shakes and the bell rings.'],
-      ['A record of the week', 'Each hour is a drop: the warmer it is, the more you slumped.'],
+      ['A record of the week', 'Each hour is a mark: the flatter and warmer it is, the more you slumped.'],
       ['English and Spanish', 'Switch inside the app, without changing your iPhone.'],
     ],
     pantallasTitulo: 'The app',
@@ -88,7 +88,7 @@ const TEXTOS = {
     tuyo: [
       ['Ritmo del aviso', 'Marca el ritmo con el que quieres que te avise.'],
       ['Interruptores que lo actúan', 'La bocina lanza ondas, el teléfono se sacude y la campana suena.'],
-      ['El registro de la semana', 'Cada hora es una gota: entre más cálida, más te encorvaste.'],
+      ['El registro de la semana', 'Cada hora es una marca: entre más acostada y cálida, más te encorvaste.'],
       ['Español e inglés', 'Se cambia dentro de la app, sin tocar el idioma del iPhone.'],
     ],
     pantallasTitulo: 'La app',
