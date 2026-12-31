@@ -53,7 +53,7 @@ struct SettingsRocker: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            .frame(minWidth: 92)
+            .frame(minWidth: 80)
         case .row:
             HStack(spacing: 16) {
                 title

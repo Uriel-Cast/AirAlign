@@ -41,7 +41,7 @@
 ## Make it yours
 
 <p align="center">
-<picture><source media="(max-width: 899px)" srcset="docs/img/en/tuyo-m.svg"><img src="docs/img/en/tuyo.svg" width="100%" alt="Your alert rhythm. Tap the rhythm you want to be alerted with. Switches that act it out. The speaker sends waves, the phone shakes and the bell rings. A record of the week. Each hour is a drop: the warmer it is, the more you slumped. English and Spanish. Switch inside the app, without changing your iPhone."></picture>
+<picture><source media="(max-width: 899px)" srcset="docs/img/en/tuyo-m.svg"><img src="docs/img/en/tuyo.svg" width="100%" alt="Your alert rhythm. Tap the rhythm you want to be alerted with. Switches that act it out. The speaker sends waves, the phone shakes and the bell rings. A record of the week. Each hour is a mark: the flatter and warmer it is, the more you slumped. English and Spanish. Switch inside the app, without changing your iPhone."></picture>
 </p>
 
 > [!NOTE]
