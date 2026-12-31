@@ -86,7 +86,8 @@ struct BottomBlock<Actions: View>: View {
 }
 
 /// A full screen instrument with its bottom content. At accessibility text sizes the
-/// instrument takes the top part and the content scrolls under it.
+/// instrument takes the top part and the content scrolls under it. Around a fold the
+/// instrument takes the first pane and the content the second.
 struct InstrumentScreen<Bottom: View>: View {
     private let model: InstrumentModel
     private let limitAdjustment: LimitAdjustment?
@@ -95,6 +96,9 @@ struct InstrumentScreen<Bottom: View>: View {
     private let bottom: Bottom
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Height of the bottom content, with the safe area under it.
+    @State private var bottomHeight: CGFloat = 0
 
     init(
         model: InstrumentModel,
@@ -111,13 +115,36 @@ struct InstrumentScreen<Bottom: View>: View {
     }
 
     var body: some View {
+        DuoSplit(splitsBySpace: false) {
+            whole
+        } primary: { arrangement in
+            foldedInstrument(arrangement)
+        } secondary: { _ in
+            foldedContent
+        }
+        .background(model.field.surface.background.ignoresSafeArea())
+    }
+
+    /// Whether the layout may follow side bars and short windows (DESIGN section 9).
+    /// Systems without them keep the plain layout.
+    private var adaptsToSpace: Bool {
+        if #available(iOS 27.1, *) { true } else { false }
+    }
+
+    private func clearOfSideBar(_ safeArea: CGFloat) -> CGFloat {
+        guard adaptsToSpace else { return trailingInset }
+        let inset = DuoLayout.trailingInset(safeArea: safeArea, isCompactHeight: verticalSizeClass == .compact)
+        return max(trailingInset, inset)
+    }
+
+    private var whole: some View {
         GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
             let fullHeight = proxy.size.height + insets.top + insets.bottom
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 0) {
                     // The toolbar sits over the ladder of this short instrument.
-                    instrument(compact, topClearance: insets.top)
+                    instrument(compact, trailing: clearOfSideBar(insets.trailing), topClearance: insets.top)
                         // Reaches under the status bar: the frame is the part below it.
                         .ignoresSafeArea(edges: [.top, .horizontal])
                         .frame(height: max(0, fullHeight * 0.42 - insets.top))
@@ -129,14 +156,56 @@ struct InstrumentScreen<Bottom: View>: View {
                 }
             } else {
                 ZStack(alignment: .bottom) {
-                    instrument(model)
+                    instrument(clearOfContent(model, height: fullHeight), trailing: clearOfSideBar(insets.trailing))
                         .ignoresSafeArea()
                     bottom
                         .padding(.bottom, max(0, AppMetrics.bottomPadding - insets.bottom))
+                        .frame(maxWidth: maximumContentWidth)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                            bottomHeight = height + insets.bottom
+                        }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
             }
         }
+    }
+
+    private var maximumContentWidth: CGFloat? {
+        adaptsToSpace && verticalSizeClass != .compact ? DuoLayout.readableWidth : nil
+    }
+
+    /// Raises the wings on a screen too short to show them above the content.
+    private func clearOfContent(_ model: InstrumentModel, height: CGFloat) -> InstrumentModel {
+        guard adaptsToSpace, verticalSizeClass != .compact else { return model }
+        var model = model
+        model.referenceFraction = DuoLayout.referenceFraction(
+            model.referenceFraction, height: height, coveredFromBottom: bottomHeight
+        )
+        return model
+    }
+
+    private func foldedInstrument(_ arrangement: DuoArrangement) -> some View {
+        var model = model
+        // A pane over the fold is short: the wings sit lower, so the ladder has room.
+        if arrangement == .stacked {
+            model.referenceFraction = DuoLayout.tableReferenceFraction
+        }
+        return GeometryReader { proxy in
+            instrument(model, trailing: clearOfSideBar(proxy.safeAreaInsets.trailing))
+                .ignoresSafeArea()
+        }
+    }
+
+    private var foldedContent: some View {
+        ScrollView {
+            bottom
+                .padding(.vertical, 16)
+                .frame(maxWidth: DuoLayout.readableWidth)
+                .frame(maxWidth: .infinity)
+        }
+        // Short content rests at the bottom, within reach.
+        .defaultScrollAnchor(.bottom, for: .alignment)
+        .scrollBounceBehavior(.basedOnSize)
         .background(model.field.surface.background.ignoresSafeArea())
     }
 
@@ -147,12 +216,14 @@ struct InstrumentScreen<Bottom: View>: View {
         return compact
     }
 
-    private func instrument(_ model: InstrumentModel, topClearance: CGFloat = 0) -> some View {
+    private func instrument(
+        _ model: InstrumentModel, trailing: CGFloat, topClearance: CGFloat = 0
+    ) -> some View {
         AttitudeInstrument(
             model: model,
             limitAdjustment: limitAdjustment,
             announcesStateChanges: announcesStateChanges,
-            trailingInset: trailingInset,
+            trailingInset: trailing,
             topClearance: topClearance
         )
     }

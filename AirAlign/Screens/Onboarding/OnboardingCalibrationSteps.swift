@@ -67,14 +67,14 @@ private struct OnboardingCountdown: View {
     private var heightFraction: CGFloat { typeSize.isAccessibilitySize ? 0.17 : 250.0 / 874 }
 
     var body: some View {
-        GeometryReader { proxy in
+        DuoInstrumentArea { area in
             Text(verbatim: "\(seconds)")
                 .font(AppFont.font(.numeral, size: 120))
                 .monospacedDigit()
                 .foregroundStyle(AppColor.ink)
                 .contentTransition(.numericText(countsDown: true))
                 .accessibilityLabel(Text("Seconds left: \(seconds)"))
-                .position(x: proxy.size.width / 2, y: proxy.size.height * heightFraction)
+                .position(x: area.width / 2, y: area.height * heightFraction)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
