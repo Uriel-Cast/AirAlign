@@ -155,7 +155,10 @@ struct DeviceAlertPlayerTests {
 
         player.play(rhythm: AlertRhythm(offsets: [0]), sound: .wood, vibrate: false)
         #expect(output.releases == 0)
-        try await Task.sleep(for: .milliseconds(700))
+        // A fixed pause is not enough when the whole suite shares the main actor.
+        for _ in 0..<250 where output.releases == 0 {
+            try await Task.sleep(for: .milliseconds(20))
+        }
 
         #expect(output.releases == 1)
     }
