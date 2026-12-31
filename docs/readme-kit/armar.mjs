@@ -3,7 +3,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, caja, circulo, degradado, hastaCompletar, lienzo, mover, parrafo, resplandor, trazo, txt } from './base.mjs';
+import { C, caja, circulo, degradado, foto, hastaCompletar, lienzo, mover, parrafo, resplandor, trazo, txt } from './base.mjs';
 import { boton, cierre, defsLuces, galeria, ICONOS, luces, portada, presentacion, rejilla } from './piezas.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -87,7 +87,8 @@ const TEXTOS = {
 };
 
 // ---------- Dibujos propios ----------
-const marca = (x, y, t) => caja(x, y, t, t, 16, C.menta) + mover(x + t / 2 - 2, y + t / 2, circulo(0, -8, 11, '#fff') + caja(-2, -4, 9, 24, 4.5, '#fff') + trazo('M15 -16q7 8 0 17', '#fff', 3));
+// El icono real de la app, exportado de AirAlign/IconAirAlingn.icon (rama develop).
+const marca = (x, y, t) => `<image href="${foto('icono.png')}" x="${x}" y="${y}" width="${t}" height="${t}"/>`;
 
 const linea = (d, c, x, y, g = 2.4) => mover(x, y, trazo(d, c, g));
 const ICONO = [
