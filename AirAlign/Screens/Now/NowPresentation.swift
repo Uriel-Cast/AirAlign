@@ -70,7 +70,7 @@ struct NowPresentation {
     var isSessionActive = false
 
     /// Height of the wings on this screen, 440 of 874.
-    static let referenceFraction = 440.0 / 874
+    static let referenceFraction = 310.0 / 874
 
     init(_ context: NowContext, language: LanguageStore) {
         isSessionActive = context.snapshot.phase.isSessionActive

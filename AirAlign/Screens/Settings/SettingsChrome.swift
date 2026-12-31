@@ -3,14 +3,21 @@
 import SwiftUI
 
 extension View {
-    /// The ground, white text and the bar of every settings screen.
+    /// The calm field, its ink and the bar of every settings screen.
     func settingsChrome(title: String) -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AppColor.ground.ignoresSafeArea())
             .foregroundStyle(AppColor.onGround)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// The white block that sets one entry of the panel apart from the next.
+    func settingsCard() -> some View {
+        padding(.horizontal, 18)
+            .frame(minHeight: 60)
+            .background(AppColor.tagFill, in: .rect(cornerRadius: 18))
+            .contentShape(.rect(cornerRadius: 18))
     }
 }
 

@@ -52,7 +52,6 @@ struct LimitHandleShapeView: View {
     var body: some View {
         Capsule()
             .fill(AppColor.ref)
-            .stroke(AppColor.outline, lineWidth: 2)
             .frame(width: 68, height: 44)
             .overlay {
                 VStack(spacing: 7) {
@@ -81,7 +80,9 @@ struct LimitHandle: View {
 
     var body: some View {
         let limit = adjustment.value.wrappedValue
+        // On the water line, which sits under the drop by its radius.
         let y = geometry.y(forDegrees: Double(limit))
+            + DropMetrics.radius(in: CGSize(width: width, height: geometry.height))
         ZStack(alignment: .trailing) {
             Color.clear
             LimitHandleShapeView()

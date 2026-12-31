@@ -15,6 +15,7 @@ struct SummaryScreen: View {
     @State private var isLoaded = false
     @State private var isAskingWhatToChange = false
     @State private var isRecalibrating = false
+    @State private var isFilled = false
     /// Set after choosing to wait longer, to confirm it.
     @State private var chosenWait: Int?
 
@@ -121,8 +122,32 @@ struct SummaryScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    /// How full the drop ends: the share of the measured time spent in range.
+    private func keptShare(_ session: SessionRecord) -> Double {
+        guard session.measuredSeconds > 0 else { return 0 }
+        return min(1, max(0, 1 - session.outSeconds / session.measuredSeconds))
+    }
+
     private func heading(_ session: SessionRecord) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .bottom, spacing: 14) {
+                DropVessel(level: isFilled ? keptShare(session) : 0)
+                    .frame(width: 76, height: 98)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: language.percent(keptShare(session)))
+                        .appFont(.title, size: 52)
+                        .monospacedDigit()
+                    Text("in your range")
+                        .appFont(.sentence)
+                        .foregroundStyle(AppColor.inkSecondary)
+                }
+            }
+            .padding(.bottom, 8)
+            .accessibilityElement(children: .combine)
+            // The water pours in once the screen is up.
+            .onAppear {
+                withAnimation(.spring(duration: 1.4, bounce: 0.25).delay(0.25)) { isFilled = true }
+            }
             Text(verbatim: Self.title(of: session, language: language))
                 .appFont(.title, size: 46)
                 .fixedSize(horizontal: false, vertical: true)

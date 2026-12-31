@@ -31,53 +31,45 @@ struct MiniInstrument: View {
         }
     }
 
+    /// A still drop over its line: enough to read where the head is.
     private var face: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let isDisc = shape == .disc
-            let isOff = model.field == .off
-            let reference = size.height * (isDisc ? 0.6 : 0.74)
-            let perDegree = size.height / 36
-            let edge = reference - CGFloat(InstrumentLayout.clampedTilt(model.tilt)) * perDegree
-            let ground: Color = switch model.field {
-            case .normal: AppColor.ground
-            case .alert: AppColor.groundAlert
-            case .off: AppColor.groundOff
+            let radius = min(size.width, size.height) * (shape == .disc ? 0.3 : 0.2)
+            let level = size.height * (shape == .disc ? 0.45 : 0.36)
+            let perDegree = size.height / 70
+            let limit = model.field == .off ? nil : model.limit
+            let y = level + CGFloat(InstrumentLayout.clampedTilt(model.tilt)) * perDegree
+            var drop = LiquidDrop()
+            let input = LiquidDrop.Input(
+                target: CGPoint(x: size.width / 2, y: y),
+                radius: radius,
+                heaviness: DropMetrics.heaviness(tilt: model.tilt, limit: model.limit),
+                isSpilled: model.field == .alert,
+                floor: level + CGFloat(model.limit ?? 12) * perDegree + radius * 0.7
+            )
+            drop.settle(input)
+            let color: Color = switch model.field {
+            case .normal: AppColor.dropCalm
+            case .alert: AppColor.dropAlert
+            case .off: AppColor.dropAsleep
             }
-            ZStack(alignment: .topLeading) {
-                isOff ? AppColor.skyOff : AppColor.sky
-                Rectangle()
-                    .fill(ground)
-                    .frame(height: max(0, size.height - edge))
-                    .offset(y: edge)
-                if !isDisc, !isOff, let limit = model.limit {
-                    LevelLine(y: reference - CGFloat(limit) * perDegree)
-                        .stroke(AppColor.ink, style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+            return ZStack(alignment: .topLeading) {
+                model.field.surface.background
+                if shape != .disc, let limit {
+                    Path { path in
+                        let line = level + CGFloat(limit) * perDegree + radius
+                        path.move(to: CGPoint(x: 0, y: line))
+                        path.addLine(to: CGPoint(x: size.width, y: line))
+                    }
+                    .stroke(
+                        model.field.surface.foreground.opacity(0.45),
+                        style: StrokeStyle(lineWidth: 1.5, dash: [2, 6])
+                    )
                 }
-                wings(size: size, y: reference, isDisc: isDisc, color: isOff ? AppColor.wingOff : AppColor.ref)
+                DropStage.smooth(drop.outline(input)).fill(color)
             }
-            .animation(reduceMotion ? nil : .linear(duration: 0.12), value: model.tilt)
-        }
-    }
-
-    @ViewBuilder private func wings(size: CGSize, y: CGFloat, isDisc: Bool, color: Color) -> some View {
-        // Unit of the mockups: a 28 point disc, or a 96 point tall card.
-        let unit = isDisc ? size.height / 28 : size.height / 96
-        let outer = isDisc ? 7 * unit : 40 * unit
-        let inner = isDisc ? 2 * unit : 14 * unit
-        let center = size.width / 2
-        Path { path in
-            for side: CGFloat in [-1, 1] {
-                path.move(to: CGPoint(x: center + side * outer, y: y))
-                path.addLine(to: CGPoint(x: center + side * inner, y: y))
-            }
-        }
-        .stroke(color, style: StrokeStyle(lineWidth: (isDisc ? 2.5 : 5) * unit, lineCap: .round))
-        if !isDisc {
-            Circle()
-                .fill(color)
-                .frame(width: 8 * unit, height: 8 * unit)
-                .position(x: center, y: y)
+            .animation(reduceMotion ? nil : .spring(duration: 0.3), value: model.tilt)
         }
     }
 }

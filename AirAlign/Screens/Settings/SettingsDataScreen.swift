@@ -161,9 +161,7 @@ struct SettingsDataScreen: View {
             Rectangle()
                 .fill(AppColor.onGround.opacity(0.22))
                 .frame(height: 1)
-            NavigationLink {
-                DiagnosticsScreen()
-            } label: {
+            NavigationLink(value: SettingsRoute.diagnostics) {
                 SettingsRow(title: Text("Diagnostics"))
             }
             .buttonStyle(.plain)

@@ -11,44 +11,13 @@ nonisolated enum InstrumentStatus: Sendable, Equatable {
     case off
 }
 
-nonisolated struct LadderTick: Sendable, Equatable, Identifiable {
-    var degrees: Int
-    var y: CGFloat
-
-    var id: Int { degrees }
-    var isMajor: Bool { degrees % 5 == 0 }
-    var showsNumber: Bool { isMajor && degrees > 0 }
-}
-
 nonisolated enum InstrumentLayout {
-    /// Ticks and labels never go above this, under the top bar. `clearance` is what a
-    /// bar really covers at the top, for instruments that reach under it; the half
-    /// height of a ladder number is added to it.
-    static func ladderTopInset(height: CGFloat, clearance: CGFloat = 0) -> CGFloat {
-        max(min(112, height * 0.3), clearance > 0 ? clearance + 12 : 0)
-    }
-
-    static func ladderTicks(_ geometry: InstrumentGeometry, topInset: CGFloat) -> [LadderTick] {
-        InstrumentGeometry.ladderRange.compactMap { degrees in
-            let y = geometry.y(forDegrees: Double(degrees))
-            return y < topInset ? nil : LadderTick(degrees: degrees, y: y)
-        }
-    }
-
     static func clampedTilt(_ tilt: Double) -> Double {
         guard tilt.isFinite else { return 0 }
         return min(InstrumentGeometry.tiltRange.upperBound, max(InstrumentGeometry.tiltRange.lowerBound, tilt))
     }
 
-    /// Height of the ground edge at `x`, rotated by `roll` degrees around (width / 2, R).
-    static func edgeY(atX x: CGFloat, width: CGFloat, tilt: Double, roll: Double, geometry: InstrumentGeometry) -> CGFloat {
-        let level = geometry.y(forDegrees: clampedTilt(tilt))
-        let radians = clampedRoll(roll) * .pi / 180
-        let offset = level - geometry.referenceY
-        return geometry.referenceY + offset / CGFloat(cos(radians)) + (x - width / 2) * CGFloat(tan(radians))
-    }
-
-    /// The edge can turn, but never stands close to vertical.
+    /// The head can lean, but the drop never leaves the screen.
     static func clampedRoll(_ roll: Double) -> Double {
         guard roll.isFinite else { return 0 }
         return min(60, max(-60, roll))
@@ -81,9 +50,9 @@ nonisolated enum LimitDragLogic {
         clamp(Int(geometry.degrees(forY: y).rounded()))
     }
 
-    /// The value after dragging `translation` points from `start`. Up raises the line.
+    /// The value after dragging `translation` points from `start`. Down lowers the line.
     static func degrees(from start: Int, translation: CGFloat, geometry: InstrumentGeometry) -> Int {
-        clamp(start + Int((-translation / geometry.pointsPerDegree).rounded()))
+        clamp(start + Int((translation / geometry.pointsPerDegree).rounded()))
     }
 
     static func clamp(_ degrees: Int) -> Int {

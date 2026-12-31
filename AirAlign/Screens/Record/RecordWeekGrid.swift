@@ -75,7 +75,7 @@ struct RecordCell: View {
 
     var body: some View {
         if let level {
-            RoundedRectangle(cornerRadius: 5)
+            TeardropShape()
                 .fill(AppColor.grid(level: level.rawValue))
                 .overlay {
                     if level == .aLot {
@@ -122,8 +122,7 @@ struct RecordLegend: View {
         ForEach(OutLevel.allCases, id: \.self) { level in
             HStack(spacing: 6) {
                 RecordCell(level: level)
-                    .frame(width: 14, height: 14)
-                    .clipShape(.rect(cornerRadius: 4))
+                    .frame(width: 13, height: 17)
                 Text(verbatim: language.string(level.titleKey))
                     .appFont(.caption)
                     .foregroundStyle(AppColor.inkSecondary)

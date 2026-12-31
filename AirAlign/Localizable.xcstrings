@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ connected" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ conectados"
-          }
-        }
-      }
-    },
     "%@ in session" : {
       "localizations" : {
         "es" : {
@@ -171,6 +161,16 @@
         }
       }
     },
+    "AirAlign needs headphones that sense how your head moves." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirAlign necesita audífonos que sientan cómo se mueve tu cabeza."
+          }
+        }
+      }
+    },
     "AirAlign needs motion access to notice when you look down. Allow it in Settings." : {
       "localizations" : {
         "es" : {
@@ -197,6 +197,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AirAlign no estaba en pantalla. Este rato no cuenta."
+          }
+        }
+      }
+    },
+    "AirPods 1st and 2nd generation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods de 1.ª y 2.ª generación"
+          }
+        }
+      }
+    },
+    "AirPods 3, 4 and 5" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods 3, 4 y 5"
+          }
+        }
+      }
+    },
+    "AirPods on this iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods en este iPhone"
           }
         }
       }
@@ -331,12 +361,42 @@
         }
       }
     },
+    "Beats Fit Pro and others with head tracking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beats Fit Pro y otros con seguimiento de cabeza"
+          }
+        }
+      }
+    },
     "Bell" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Campana"
+          }
+        }
+      }
+    },
+    "Bring my AirPods here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traer mis AirPods aquí"
+          }
+        }
+      }
+    },
+    "Calibrating, step %lld of 2" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrando, paso %lld de 2"
           }
         }
       }
@@ -407,6 +467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprueba el signo del cabeceo"
+          }
+        }
+      }
+    },
+    "Compatible AirPods" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods compatibles"
           }
         }
       }
@@ -566,7 +636,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala arriba o abajo. La vibración está apagada, así que se mueve sin clics."
+            "value" : "Arrástralo arriba o abajo. La vibración está apagada, así que se mueve sin clics."
           }
         }
       }
@@ -576,7 +646,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala. Cada grado hace un clic en el dedo, y el %lld que te propuse, un golpe más firme."
+            "value" : "Arrástralo. Cada grado hace un clic en el dedo, y el %lld que te propuse, un golpe más firme."
           }
         }
       }
@@ -586,7 +656,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala. Cada grado hace un clic en el dedo."
+            "value" : "Arrástralo. Cada grado hace un clic en el dedo."
           }
         }
       }
@@ -596,7 +666,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala. Te propongo %lld°, a medio camino entre sentarte bien y caerte."
+            "value" : "Arrástralo. Te propongo %lld°, a medio camino entre sentarte bien y caerte."
           }
         }
       }
@@ -606,7 +676,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala. Te propongo %lld°."
+            "value" : "Arrástralo. Te propongo %lld°."
           }
         }
       }
@@ -616,7 +686,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrástrala. Te propongo %lld°. Con tu forma de encorvarte, puede que no lo note bien."
+            "value" : "Arrástralo. Te propongo %lld°. Con tu forma de encorvarte, puede que no lo note bien."
           }
         }
       }
@@ -731,6 +801,16 @@
         }
       }
     },
+    "Good, like that. Now hold it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es. Ahora aguanta ahí."
+          }
+        }
+      }
+    },
     "hardly any" : {
       "localizations" : {
         "es" : {
@@ -811,12 +891,32 @@
         }
       }
     },
+    "Headphones without motion sensors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audífonos sin sensores de movimiento"
+          }
+        }
+      }
+    },
     "Heartbeat" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Latido"
+          }
+        }
+      }
+    },
+    "Hold it there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguanta ahí."
           }
         }
       }
@@ -961,6 +1061,16 @@
         }
       }
     },
+    "I see you moving. Settle in, I wait for you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veo moverte. Acomódate, yo te espero."
+          }
+        }
+      }
+    },
     "I sent you a notification." : {
       "localizations" : {
         "es" : {
@@ -1051,6 +1161,16 @@
         }
       }
     },
+    "It follows your head. The data never leaves your iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue tu cabeza. Los datos no salen del iPhone."
+          }
+        }
+      }
+    },
     "It only measures the angle of your head. This is not a medical device." : {
       "localizations" : {
         "es" : {
@@ -1111,6 +1231,16 @@
         }
       }
     },
+    "Just like that. Stay still while the circle closes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así. No te muevas mientras se cierra el círculo."
+          }
+        }
+      }
+    },
     "Keep going" : {
       "localizations" : {
         "es" : {
@@ -1161,32 +1291,12 @@
         }
       }
     },
-    "Let yourself go. I start measuring in a moment." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déjate ir. Empiezo a medir en un momento."
-          }
-        }
-      }
-    },
     "Lift your gaze" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Levanta la vista"
-          }
-        }
-      }
-    },
-    "Like mid-afternoon. The ground rises with you." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Como a media tarde. El suelo sube contigo."
           }
         }
       }
@@ -1221,12 +1331,12 @@
         }
       }
     },
-    "Look at the center of your screen without moving. This will be your zero." : {
+    "Look at the middle of your screen." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mira al centro de tu pantalla sin moverte. Este será tu cero."
+            "value" : "Mira al centro de tu pantalla."
           }
         }
       }
@@ -1251,6 +1361,16 @@
         }
       }
     },
+    "Lower your head, like when you look at your phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja la cabeza, como cuando miras el móvil."
+          }
+        }
+      }
+    },
     "Measure again" : {
       "localizations" : {
         "es" : {
@@ -1267,6 +1387,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sobre todo %@. Con los últimos 7 días."
+          }
+        }
+      }
+    },
+    "Motion access allowed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiso de movimiento"
           }
         }
       }
@@ -1327,6 +1457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mueve el control para bajar la cabeza."
+          }
+        }
+      }
+    },
+    "Move your head: I follow you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve la cabeza: yo te sigo"
           }
         }
       }
@@ -1511,6 +1651,16 @@
         }
       }
     },
+    "Not sure which you have? In the iPhone Settings app, tap the name of your AirPods to see the model." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No sabes cuáles tienes? En Configuración del iPhone, toca el nombre de tus AirPods y verás el modelo."
+          }
+        }
+      }
+    },
     "Noted. I will stay quiet for a while." : {
       "localizations" : {
         "es" : {
@@ -1671,6 +1821,16 @@
         }
       }
     },
+    "Pending" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente"
+          }
+        }
+      }
+    },
     "Permission missing" : {
       "localizations" : {
         "es" : {
@@ -1737,6 +1897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ponte unos AirPods o Beats con sensores de seguimiento de la cabeza y conéctalos a este iPhone."
+          }
+        }
+      }
+    },
+    "Put your AirPods in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponte los AirPods"
           }
         }
       }
@@ -1996,7 +2166,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pon tu línea"
+            "value" : "Pon tu límite"
           }
         }
       }
@@ -2226,7 +2396,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baja más allá de tu línea durante 3 segundos y suena el aviso. En el día a día espero %lld segundos."
+            "value" : "Pasa de tu límite durante 3 segundos y suena el aviso. En el día a día espero %lld segundos."
           }
         }
       }
@@ -2257,6 +2427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistema"
+          }
+        }
+      }
+    },
+    "Take them out of the case and into your ears. Playing on your Mac or iPad? Bring them here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sácalos del estuche y póntelos. ¿Están con tu Mac o tu iPad? Tráelos aquí."
           }
         }
       }
@@ -2296,7 +2476,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marca tu toque"
+            "value" : "Crea tu ritmo"
           }
         }
       }
@@ -2311,12 +2491,12 @@
         }
       }
     },
-    "That is how it sounds when the ground passes your line. Day to day I wait %lld seconds." : {
+    "That is how it sounds when your drop spills. Day to day I wait %lld seconds." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Así suena cuando el suelo pasa tu línea. En el día a día espero %lld segundos."
+            "value" : "Así suena cuando tu gota se derrama. En el día a día espero %lld segundos."
           }
         }
       }
@@ -2391,6 +2571,36 @@
         }
       }
     },
+    "There. Stay right there while the circle closes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahí. Quédate así mientras se cierra el círculo."
+          }
+        }
+      }
+    },
+    "They do not work" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sirven"
+          }
+        }
+      }
+    },
+    "They work" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí sirven"
+          }
+        }
+      }
+    },
     "This deletes the sessions and calibrations of this version of AirAlign. Your settings stay. You can't undo it." : {
       "localizations" : {
         "es" : {
@@ -2417,6 +2627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo no puede leer el movimiento de los auriculares."
+          }
+        }
+      }
+    },
+    "This drop can. It stays whole while your head is up, and spills if you leave it down too long. Touch it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta gota sí. Se mantiene entera mientras llevas la cabeza arriba, y se derrama si la dejas caída demasiado. Tócala."
           }
         }
       }
@@ -2671,6 +2891,16 @@
         }
       }
     },
+    "Waiting for you, step %lld of 2" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te estoy esperando, paso %lld de 2"
+          }
+        }
+      }
+    },
     "Walking" : {
       "localizations" : {
         "es" : {
@@ -2717,6 +2947,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué cambiamos?"
+          }
+        }
+      }
+    },
+    "Which AirPods work?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué AirPods sirven?"
+          }
+        }
+      }
+    },
+    "Which ones?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuáles?"
           }
         }
       }
@@ -2881,16 +3131,6 @@
         }
       }
     },
-    "Your AirPods can notice it. When you lower your head, the ground rises. If it stays past your line for a while, it sounds." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus AirPods sí la notan. Cuando bajas la cabeza, el suelo sube. Si pasa tu línea un rato, suena."
-          }
-        }
-      }
-    },
     "Your data" : {
       "localizations" : {
         "es" : {
@@ -2911,12 +3151,22 @@
         }
       }
     },
-    "Your head moves the horizon. The data never leaves your iPhone." : {
+    "Your drop is awake" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu cabeza mueve el horizonte. Los datos no salen del iPhone."
+            "value" : "Tu gota despertó"
+          }
+        }
+      }
+    },
+    "Your drop wakes up when it can feel your head." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu gota despierta cuando siente tu cabeza."
           }
         }
       }
@@ -2956,7 +3206,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu línea"
+            "value" : "Tu límite"
           }
         }
       }
@@ -2966,7 +3216,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu línea está en %lld°"
+            "value" : "Tu límite está en %lld°"
           }
         }
       }
@@ -2996,7 +3246,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu toque"
+            "value" : "Ritmo del aviso"
           }
         }
       }

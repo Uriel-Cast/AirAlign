@@ -25,7 +25,7 @@ struct SettingsWaitWheel: View {
         ZStack {
             AppColor.groundDeep
             SettingsRidges(offset: position)
-                .fill(AppColor.fixed(0xE9EEF2))
+                .fill(AppColor.ink.opacity(0.4))
                 .animation(reduceMotion ? nil : .snappy(duration: 0.12), value: position)
             LinearGradient(
                 stops: [
