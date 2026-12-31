@@ -161,6 +161,18 @@ struct DataSessionStoreTests {
         #expect(try count(StoredSegment.self, in: container) == 0)
     }
 
+    @Test func orphansWithoutAMeasuredMinuteAreDeletedHoweverLongThePause() async throws {
+        let (store, container) = try makeStore()
+        var orphan = clock.session(start: clock.date(6, 17, 9), [(.inRange, 0.5), (.paused, 8)])
+        orphan.end = nil
+        orphan.endReason = nil
+        try await store.save(orphan)
+
+        #expect(try await store.closeOrphanedSessions() == 1)
+
+        #expect(try count(StoredSession.self, in: container) == 0)
+    }
+
     @Test func latestCalibrationIsTheNewestByDate() async throws {
         let (store, container) = try makeStore()
         #expect(try await store.latestCalibration() == nil)
@@ -221,13 +233,10 @@ struct DataSessionStoreTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        // A 1.0 store with one session in it.
-        let oldSchema = ModelContainerFactory.schema
-        let oldConfiguration = ModelConfiguration(schema: oldSchema, url: folder.appending(path: "default.store"))
-        let oldContainer = try ModelContainer(for: oldSchema, configurations: [oldConfiguration])
-        let oldContext = ModelContext(oldContainer)
-        oldContext.insert(PostureSession())
-        try oldContext.save()
+        // Stands for the 1.0 store, which must be left exactly as it was.
+        let oldStore = folder.appending(path: "default.store")
+        let oldBytes = Data("AirAlign 1.0 data".utf8)
+        try oldBytes.write(to: oldStore)
 
         let url = folder.appending(path: SwiftDataSessionStore.defaultStoreURL.lastPathComponent)
         #expect(url.lastPathComponent != "default.store")
@@ -238,6 +247,6 @@ struct DataSessionStoreTests {
         #expect(try await reopened.session(id: record.id) == record)
 
         try await reopened.deleteAllData()
-        #expect(try ModelContext(oldContainer).fetchCount(FetchDescriptor<PostureSession>()) == 1)
+        #expect(try Data(contentsOf: oldStore) == oldBytes)
     }
 }
