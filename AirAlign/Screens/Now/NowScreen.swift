@@ -41,6 +41,12 @@ struct NowScreen: View {
                     DuoSessionPane()
                 }
             }
+                // The fold leaves a gap between the panes: on the table it belongs to the board.
+                .background {
+                    if arrangement == .stacked {
+                        AppColor.fixed(0x000000).ignoresSafeArea()
+                    }
+                }
                 .toolbar { toolbar(presentation) }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
                 .navigationBarTitleDisplayMode(.inline)
