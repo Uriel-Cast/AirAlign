@@ -54,8 +54,8 @@ final class SwiftDataSessionStore: SessionStore {
 
     // MARK: Sessions
 
-    /// A finished session under `PostureRules.minimumSessionSeconds` is not kept,
-    /// and what had been saved of it is removed.
+    /// A finished session with less measured time than `PostureRules.minimumSessionSeconds`
+    /// is not kept, and what had been saved of it is removed.
     func save(_ session: SessionRecord) async throws {
         try commit {
             let stored = try storedSession(id: session.id)
@@ -172,8 +172,9 @@ final class SwiftDataSessionStore: SessionStore {
     // MARK: Helpers
 
     private static func isTooShort(_ session: SessionRecord) -> Bool {
-        guard let end = session.end else { return false }
-        return end.timeIntervalSince(session.start) < PostureRules.minimumSessionSeconds
+        guard session.end != nil else { return false }
+        // Paused time does not count, the same rule the engine applies.
+        return session.measuredSeconds < PostureRules.minimumSessionSeconds
     }
 
     /// All or nothing.

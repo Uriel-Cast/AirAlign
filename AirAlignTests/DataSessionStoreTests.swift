@@ -161,6 +161,18 @@ struct DataSessionStoreTests {
         #expect(try count(StoredSegment.self, in: container) == 0)
     }
 
+    @Test func orphansWithoutAMeasuredMinuteAreDeletedHoweverLongThePause() async throws {
+        let (store, container) = try makeStore()
+        var orphan = clock.session(start: clock.date(6, 17, 9), [(.inRange, 0.5), (.paused, 8)])
+        orphan.end = nil
+        orphan.endReason = nil
+        try await store.save(orphan)
+
+        #expect(try await store.closeOrphanedSessions() == 1)
+
+        #expect(try count(StoredSession.self, in: container) == 0)
+    }
+
     @Test func latestCalibrationIsTheNewestByDate() async throws {
         let (store, container) = try makeStore()
         #expect(try await store.latestCalibration() == nil)
