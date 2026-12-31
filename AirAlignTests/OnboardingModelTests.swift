@@ -41,7 +41,7 @@ struct OnboardingModelTests {
         #expect(count("calibrationSucceeded", in: harness.haptics) == 2)
     }
 
-    @Test func movingRejectsTheCaptureUntilRetry() {
+    @Test func theCaptureWaitsWhileTheHeadMoves() {
         let harness = OnboardingHarness()
         let model = OnboardingModel(services: harness.services, kind: .recalibration)
         #expect(model.step == .neutral)
@@ -52,18 +52,27 @@ struct OnboardingModelTests {
         }
 
         #expect(model.step == .neutral)
-        guard case .tooMuchMovement = model.rejection else {
-            Issue.record("expected a movement rejection, got \(String(describing: model.rejection))")
-            return
-        }
+        #expect(model.rejection == nil)
+        #expect(!model.isSteady)
+        #expect(model.capture.progress == 0)
         #expect(count("calibrationSucceeded", in: harness.haptics) == 0)
-        harness.feed(model, pitch: -5, seconds: 8)
-        #expect(model.step == .neutral)
 
-        model.retry()
         harness.feed(model, pitch: -5, seconds: 6.5)
 
         #expect(model.step == .slump)
+    }
+
+    @Test func theSlumpWaitsUntilTheHeadDrops() {
+        let harness = OnboardingHarness()
+        let model = OnboardingModel(services: harness.services, kind: .recalibration)
+        harness.feed(model, pitch: -5, seconds: 6.5)
+
+        harness.feed(model, pitch: -6, seconds: 20)
+
+        #expect(model.step == .slump)
+        #expect(model.capture.progress == 0)
+        harness.feed(model, pitch: -25, seconds: 6.5)
+        #expect(model.step == .line)
     }
 
     @Test func noHeadphonesNeverCalibrates() {
@@ -124,7 +133,8 @@ struct OnboardingModelTests {
         let model = OnboardingModel(services: harness.services, kind: .recalibration)
         harness.feed(model, pitch: -5, seconds: 6.5)
 
-        harness.feed(model, pitch: -10, seconds: 6.5)
+        // The capture starts once the head is still, a moment after it drops.
+        harness.feed(model, pitch: -10, seconds: 8)
 
         #expect(model.result?.warnings == [.slumpTooSmall])
         #expect(model.threshold == 8)

@@ -57,6 +57,13 @@ final class OnboardingModel {
     static let slumpLeadIn: TimeInterval = 2
     /// A smaller drop is not worth a mark over the wings.
     private static let smallestMark = 3.0
+    /// The head is still when its angle stays within this many degrees.
+    private static let steadyDegrees = 3.0
+    private static let steadyWindow: TimeInterval = 0.4
+    /// Below this the user has not let the head drop yet.
+    static let smallestSlump = 4.0
+    /// Moving this much proves the drop is following.
+    private static let provenMovement = 5.0
 
     let kind: OnboardingFlowKind
 
@@ -71,6 +78,11 @@ final class OnboardingModel {
     /// Degrees of forward tilt for the instrument.
     private(set) var tilt = 0.0
     private(set) var isReceiving = false
+    /// The head has been still for a moment. Captures only run then.
+    private(set) var isSteady = false
+    /// The head moved since the sensor woke up, so the user saw it respond.
+    private(set) var hasMoved = false
+    @ObservationIgnored private var recent: [(time: TimeInterval, pitch: Double)] = []
     private(set) var trigger = OnboardingAlertTrigger()
     /// What the test alert really used; `nil` until it has played.
     private(set) var playedChannels: AlertChannels?
@@ -190,6 +202,8 @@ final class OnboardingModel {
         previewPitch = nil
         filter = EngineSignalFilter()
         tilt = 0
+        forgetSteadiness()
+        hasMoved = false
         trigger.interrupt()
         if rejection == nil { capture.reset() }
     }
@@ -198,19 +212,24 @@ final class OnboardingModel {
         guard filter.add(sample), let pose = filter.pose else { return }
         lastSample = sample.timestamp
         isReceiving = true
+        judgeSteadiness(sample)
 
         switch step {
         case .connect:
             let reference = previewPitch ?? pose.pitch
             previewPitch = reference
             tilt = CalibrationRecord.fallback.pitchSign * (pose.pitch - reference)
+            if abs(tilt) >= Self.provenMovement { hasMoved = true }
         case .neutral:
-            collect(sample)
+            let reference = previewPitch ?? pose.pitch
+            previewPitch = reference
+            tilt = CalibrationRecord.fallback.pitchSign * (pose.pitch - reference)
+            collect(sample, when: isSteady)
         case .slump:
             // The direction is not known until this capture ends.
             tilt = abs(pose.pitch - (neutral?.pitch ?? pose.pitch))
             highestSlump = max(highestSlump, tilt)
-            collect(sample)
+            collect(sample, when: isSteady && tilt >= Self.smallestSlump)
         case .alertTest:
             guard let result else { return }
             tilt = result.pitchSign * (pose.pitch - result.neutralPitch)
@@ -280,6 +299,7 @@ final class OnboardingModel {
         tilt = 0
         filter = EngineSignalFilter()
         previewPitch = nil
+        forgetSteadiness()
         services.alertPlayer.stop()
         switch step {
         case .neutral:
@@ -301,8 +321,31 @@ final class OnboardingModel {
         OnboardingCapture(duration: PostureRules.neutralCaptureSeconds, leadIn: neutralLeadIn)
     }
 
-    private func collect(_ sample: MotionSample) {
+    private func judgeSteadiness(_ sample: MotionSample) {
+        recent.append((sample.timestamp, sample.pitch))
+        // Keeps one reading just older than the window, so its length can be judged.
+        while recent.count > 1, sample.timestamp - recent[1].time >= Self.steadyWindow {
+            recent.removeFirst()
+        }
+        let pitches = recent.map(\.pitch)
+        let spread = (pitches.max() ?? 0) - (pitches.min() ?? 0)
+        isSteady = sample.timestamp - (recent.first?.time ?? sample.timestamp) >= Self.steadyWindow - 0.001
+            && spread <= Self.steadyDegrees
+    }
+
+    private func forgetSteadiness() {
+        recent = []
+        isSteady = false
+    }
+
+    /// The capture waits for the user: it only runs while they are ready, and
+    /// starts over if they stop being.
+    private func collect(_ sample: MotionSample, when isReady: Bool) {
         guard rejection == nil else { return }
+        guard isReady else {
+            capture.reset()
+            return
+        }
         switch capture.add(sample) {
         case .none: break
         case .pulse: services.haptics.calibrationPulse()

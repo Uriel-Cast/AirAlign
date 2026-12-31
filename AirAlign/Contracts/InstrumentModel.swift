@@ -34,6 +34,8 @@ nonisolated struct InstrumentModel: Sendable, Equatable {
     var showsLadder: Bool
     /// Height of the fixed reference as a fraction of the instrument's height.
     var referenceFraction: Double
+    /// A ring around the drop while a pose is being held, 0...1. `nil` draws none.
+    var holdProgress: Double?
 
     init(
         tilt: Double = 0,
@@ -46,8 +48,10 @@ nonisolated struct InstrumentModel: Sendable, Equatable {
         slumpMark: Double? = nil,
         showsLimitHandle: Bool = false,
         showsLadder: Bool = true,
-        referenceFraction: Double = InstrumentGeometry.defaultReferenceFraction
+        referenceFraction: Double = InstrumentGeometry.defaultReferenceFraction,
+        holdProgress: Double? = nil
     ) {
+        self.holdProgress = holdProgress
         self.tilt = tilt
         self.roll = roll
         self.limit = limit
@@ -102,16 +106,16 @@ nonisolated struct InstrumentGeometry: Sendable, Equatable {
 
     /// R: the fixed wings, "looking ahead".
     var referenceY: CGFloat { height * referenceFraction }
-    /// k: 9.5 points per degree, 8 under a height of 700.
-    var pointsPerDegree: CGFloat { height < 700 ? 8 : 9.5 }
+    /// k: how far the drop travels per degree, less in short frames.
+    var pointsPerDegree: CGFloat { min(6, max(2.5, height / 140)) }
 
-    /// Vertical position of an angle: `R - degrees * k`.
+    /// Vertical position of an angle, `R + degrees * k`: a head that drops takes the drop down.
     func y(forDegrees degrees: Double) -> CGFloat {
-        referenceY - CGFloat(degrees) * pointsPerDegree
+        referenceY + CGFloat(degrees) * pointsPerDegree
     }
 
     func degrees(forY y: CGFloat) -> Double {
-        Double((referenceY - y) / pointsPerDegree)
+        Double((y - referenceY) / pointsPerDegree)
     }
 }
 

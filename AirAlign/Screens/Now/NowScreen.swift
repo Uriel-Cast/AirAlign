@@ -1,6 +1,11 @@
 import SwiftUI
 import UIKit
 
+private enum NowRoute: Hashable {
+    case record
+    case settings
+}
+
 /// The root screen after the first run. Owns the `NavigationStack`.
 struct NowScreen: View {
     @Environment(AppServices.self) private var services
@@ -44,11 +49,21 @@ struct NowScreen: View {
                 // The fold leaves a gap between the panes: on the table it belongs to the board.
                 .background {
                     if arrangement == .stacked {
-                        AppColor.fixed(0x000000).ignoresSafeArea()
+                        AppColor.ground.ignoresSafeArea()
                     }
                 }
                 .toolbar { toolbar(presentation) }
+                // The screens pushed from here navigate by value, so they have to be
+                // pushed by value too: mixing both kinds loses their destinations.
+                .navigationDestination(for: NowRoute.self) { route in
+                    switch route {
+                    case .record: RecordScreen()
+                    case .settings: SettingsScreen()
+                    }
+                }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                // The glass and the clock turn light over the warm field of an alert.
+                .toolbarColorScheme(presentation.instrument.field == .alert ? .dark : nil, for: .navigationBar)
                 .navigationBarTitleDisplayMode(.inline)
                 .task { await services.session.screenAppeared() }
         }
@@ -80,9 +95,7 @@ struct NowScreen: View {
 
     @ToolbarContentBuilder private func toolbar(_ presentation: NowPresentation) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            NavigationLink {
-                RecordScreen()
-            } label: {
+            NavigationLink(value: NowRoute.record) {
                 Image(systemName: "waveform.path.ecg")
             }
             .accessibilityLabel(Text("Record"))
@@ -93,16 +106,14 @@ struct NowScreen: View {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: presentation.header)
                     .appFont(.label, size: 17)
-                    .foregroundStyle(AppColor.ink)
+                    .foregroundStyle(presentation.instrument.field.surface.foreground)
                     .lineLimit(1)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .accessibilityIdentifier("now.header")
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            NavigationLink {
-                SettingsScreen()
-            } label: {
+            NavigationLink(value: NowRoute.settings) {
                 Image(systemName: "slider.horizontal.3")
             }
             .accessibilityLabel(Text("Settings"))

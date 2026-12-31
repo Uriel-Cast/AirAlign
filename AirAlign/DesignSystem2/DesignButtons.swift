@@ -21,22 +21,17 @@ nonisolated enum AppSurface: Sendable, Equatable {
 
     /// Text set directly on the surface.
     var foreground: Color {
-        self == .paper ? AppColor.ink : AppColor.onGround
+        self == .alert ? AppColor.onAlert : AppColor.ink
     }
 
     /// Fill of the main button.
     var primaryFill: Color {
-        self == .paper ? AppColor.fixed(0x17324D) : AppColor.fixed(0xFFFFFF)
+        self == .alert ? AppColor.fixed(0xFFFFFF) : AppColor.dynamic(light: 0x0D6B62, dark: 0x35D0BD)
     }
 
-    /// Label of the main button: the field color on white, white on paper's blue.
+    /// Label of the main button.
     var primaryLabel: Color {
-        switch self {
-        case .ground: AppColor.fixed(0x17324D)
-        case .alert: AppColor.fixed(0xB93D0B)
-        case .off: AppColor.fixed(0x4C4C47)
-        case .paper: AppColor.fixed(0xFFFFFF)
-        }
+        self == .alert ? AppColor.fixed(0x9E2F1A) : AppColor.dynamic(light: 0xFFFFFF, dark: 0x04201D)
     }
 }
 
@@ -107,20 +102,28 @@ private struct AppButtonStyleModifier: ViewModifier {
             content
                 .foregroundStyle(surface.foreground)
                 .tint(surface.foreground)
-                // Darkened clear glass: the only tried variant that keeps white labels
-                // above 4.5:1 on all three grounds, in light and dark.
-                .buttonStyle(.glass(surface == .paper ? .regular : .clear.tint(.black.opacity(0.2))))
+                // Darkened clear glass keeps the white labels of the alert legible.
+                .buttonStyle(.glass(surface == .alert ? .clear.tint(.black.opacity(0.2)) : .regular))
                 .buttonBorderShape(.capsule)
                 .controlSize(.extraLarge)
                 .buttonSizing(.flexible)
-                .environment(\.colorScheme, surface == .paper ? .light : .dark)
+                .modifier(DarkOnAlert(isAlert: surface == .alert))
         case .plain:
             content
-                .foregroundStyle(surface == .paper ? AppColor.dynamic(light: 0x17324D, dark: 0x9FBFD6) : surface.foreground)
+                .foregroundStyle(surface.foreground)
                 .frame(minHeight: 44)
                 .contentShape(.rect)
                 .buttonStyle(.borderless)
         }
+    }
+}
+
+private struct DarkOnAlert: ViewModifier {
+    let isAlert: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.environment(\.colorScheme, isAlert ? .dark : colorScheme)
     }
 }
 

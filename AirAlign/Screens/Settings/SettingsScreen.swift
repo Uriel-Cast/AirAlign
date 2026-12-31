@@ -9,6 +9,8 @@ enum SettingsRoute: Hashable {
     case tap
     case line
     case data
+    case diagnostics
+    case headphones
 }
 
 /// The settings panel. Pushed inside a `NavigationStack`.
@@ -36,7 +38,7 @@ struct SettingsScreen: View {
                 controls
                     .padding(.top, 20)
                 links
-                    .padding(.top, 16)
+                    .padding(.top, 28)
             }
         } primary: { arrangement in
             // On the table the sentence stands, to be read, and every control lies down.
@@ -66,6 +68,8 @@ struct SettingsScreen: View {
             case .tap: SettingsTapScreen()
             case .line: SettingsLineScreen()
             case .data: SettingsDataScreen()
+            case .diagnostics: DiagnosticsScreen()
+            case .headphones: HeadphonesGuide().settingsChrome(title: "")
             }
         }
         .task(id: scenePhase) {
@@ -92,21 +96,18 @@ struct SettingsScreen: View {
                     .padding(.top, 12)
             }
             wait
-                .padding(.top, 20)
+                .padding(.top, 28)
         }
     }
 
     private var links: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 16) {
             tapCard
-            divider
-                .padding(.top, 8)
             lineRow
             languageSelector
-                .padding(.top, 6)
-            divider
-                .padding(.top, 14)
+                .padding(.vertical, 6)
             dataRow
+            headphonesRow
         }
     }
 
@@ -144,16 +145,16 @@ struct SettingsScreen: View {
     private var rockers: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 0) {
-                rocker("Sound", sound, "sound", layout: .column)
+                rocker("Sound", sound, .sound, layout: .column)
                 Spacer(minLength: 8)
-                rocker("Vibration", vibration, "vibration", layout: .column)
+                rocker("Vibration", vibration, .vibration, layout: .column)
                 Spacer(minLength: 8)
-                rocker("Notification", notification, "notification", layout: .column)
+                rocker("Notification", notification, .notification, layout: .column)
             }
             VStack(spacing: AppMetrics.rowSpacing) {
-                rocker("Sound", sound, "sound", layout: .row)
-                rocker("Vibration", vibration, "vibration", layout: .row)
-                rocker("Notification", notification, "notification", layout: .row)
+                rocker("Sound", sound, .sound, layout: .row)
+                rocker("Vibration", vibration, .vibration, layout: .row)
+                rocker("Notification", notification, .notification, layout: .row)
             }
         }
     }
@@ -161,10 +162,13 @@ struct SettingsScreen: View {
     private func rocker(
         _ title: LocalizedStringKey,
         _ isOn: Binding<Bool>,
-        _ name: String,
+        _ kind: SettingsRockerKind,
         layout: SettingsRocker.Layout
     ) -> some View {
-        SettingsRocker(title: Text(title), isOn: isOn, layout: layout, identifier: "settings.rocker.\(name)")
+        SettingsRocker(
+            title: Text(title), isOn: isOn, layout: layout, kind: kind,
+            identifier: "settings.rocker.\(kind.rawValue)", order: kind.order
+        )
     }
 
     private var sound: Binding<Bool> {
@@ -244,10 +248,7 @@ struct SettingsScreen: View {
                 SettingsRhythmDots(rhythm: settings.rhythm)
             }
             .foregroundStyle(AppColor.tagInk)
-            .padding(.horizontal, 18)
-            .frame(minHeight: 56)
-            .background(AppColor.tagFill, in: .rect(cornerRadius: 18))
-            .contentShape(.rect(cornerRadius: 18))
+            .settingsCard()
         }
         .buttonStyle(SettingsPressStyle())
         .accessibilityIdentifier("settings.tap")
@@ -256,23 +257,31 @@ struct SettingsScreen: View {
     private var lineRow: some View {
         NavigationLink(value: SettingsRoute.line) {
             SettingsRow(title: Text("Your line"), value: "\(settings.thresholdDegrees)°")
+                .foregroundStyle(AppColor.tagInk)
+                .settingsCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SettingsPressStyle())
         .accessibilityIdentifier("settings.line")
     }
 
     private var dataRow: some View {
         NavigationLink(value: SettingsRoute.data) {
             SettingsRow(title: Text("Quiet hours and your data"))
+                .foregroundStyle(AppColor.tagInk)
+                .settingsCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SettingsPressStyle())
         .accessibilityIdentifier("settings.data")
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(AppColor.onGround.opacity(0.22))
-            .frame(height: 1)
+    private var headphonesRow: some View {
+        NavigationLink(value: SettingsRoute.headphones) {
+            SettingsRow(title: Text("Compatible AirPods"))
+                .foregroundStyle(AppColor.tagInk)
+                .settingsCard()
+        }
+        .buttonStyle(SettingsPressStyle())
+        .accessibilityIdentifier("settings.headphones")
     }
 
     // MARK: Language

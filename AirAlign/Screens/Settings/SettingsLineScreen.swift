@@ -9,7 +9,7 @@ struct SettingsLineScreen: View {
     @State private var calibration: CalibrationRecord?
     @State private var isMeasuring = false
 
-    private static let referenceFraction = 520.0 / 874
+    private static let referenceFraction = 320.0 / 874
 
     private var settings: AppSettings { services.settings }
 

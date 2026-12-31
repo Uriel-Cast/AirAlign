@@ -4,35 +4,41 @@ import SwiftUI
 import UIKit
 
 nonisolated enum AppColor {
-    static let sky = dynamic(light: 0xC9DDEA, dark: 0x0B1420)
-    static let ground = dynamic(light: 0x17324D, dark: 0x32679A)
-    static let groundAlert = dynamic(light: 0xB93D0B, dark: 0xB4440F)
-    static let skyOff = dynamic(light: 0xD5D5D0, dark: 0x16161A)
-    static let groundOff = dynamic(light: 0x4C4C47, dark: 0x62625C)
-    /// Wings, countdown, "on".
-    static let ref = fixed(0xFFC531)
-    static let wingOff = fixed(0xA9A9A2)
-    /// Text on sky and paper.
-    static let ink = dynamic(light: 0x000000, dark: 0xFFFFFF)
+    /// The calm field. Sky and ground are one now: a single surface the drop lives on.
+    static let sky = dynamic(light: 0xE9F6F3, dark: 0x0A2126)
+    static let ground = sky
+    static let groundAlert = dynamic(light: 0xB4371F, dark: 0x8F2C1B)
+    static let skyOff = dynamic(light: 0xE6EAEB, dark: 0x1A2123)
+    static let groundOff = skyOff
+    /// The one accent: the drop's teal.
+    static let ref = fixed(0x2EC4B2)
+    /// Text on the calm and the resting fields, and on paper.
+    static let ink = dynamic(light: 0x0C2F36, dark: 0xEAF7F5)
     /// Secondary text on paper.
-    static let inkSecondary = dynamic(light: 0x333333, dark: 0xC7C7CC)
-    /// Text on any ground.
-    static let onGround = fixed(0xFFFFFF)
-    static let paper = dynamic(light: 0xFFFFFF, dark: 0x000000)
+    static let inkSecondary = dynamic(light: 0x3F5B60, dark: 0xA9C3C3)
+    static let onGround = ink
+    static let onAlert = fixed(0xFFFFFF)
+    static let paper = dynamic(light: 0xF7FCFB, dark: 0x061518)
     /// Quiet fill for controls on paper.
-    static let paperControl = dynamic(light: 0xEEEEF0, dark: 0x1C1C1E)
+    static let paperControl = dynamic(light: 0xEEF3F3, dark: 0x14272B)
     /// The in-range band of the record.
-    static let band = dynamic(light: 0xDCEAF3, dark: 0x14283B)
-    /// Recessed tracks on the settings ground (rocker housing, wheel).
-    static let groundDeep = fixed(0x0B1C2D)
+    static let band = dynamic(light: 0xD8F0EB, dark: 0x103036)
+    /// Recessed tracks on the settings field (switch housing, wheel).
+    static let groundDeep = dynamic(light: 0xD3EBE6, dark: 0x123138)
+
+    // The water.
+    static let dropCalm = dynamic(light: 0x00B8A2, dark: 0x2ADBC4)
+    static let dropHeavy = fixed(0xF2A33A)
+    static let dropAlert = fixed(0xFFB4A3)
+    static let dropAsleep = dynamic(light: 0xA7BCBE, dark: 0x57707A)
 
     // Fixed colors of objects that keep their look in both modes.
     static let tagFill = fixed(0xFFFFFF)
-    static let tagInk = fixed(0x000000)
-    static let outline = fixed(0x000000)
+    static let tagInk = fixed(0x0C2F36)
+    static let outline = fixed(0x0C2F36)
 
     /// Record grid, level 0 (hardly any) to 3 (a lot).
-    static let grid: [Color] = [fixed(0xDCEAF3), fixed(0x9FBFD6), fixed(0xE8A27E), fixed(0xB93D0B)]
+    static let grid: [Color] = [fixed(0xD8F0EB), fixed(0x7FD3C6), fixed(0xF2A33A), fixed(0xD4492F)]
 
     static func grid(level: Int) -> Color {
         grid[min(grid.count - 1, max(0, level))]

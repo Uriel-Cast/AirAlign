@@ -20,7 +20,10 @@ struct OnboardingNeutralStep: View {
 
     private var capture: some View {
         InstrumentScreen(
-            model: InstrumentModel(limit: nil, showsValue: false, referenceFraction: 420.0 / 874),
+            model: InstrumentModel(
+                tilt: model.tilt, limit: nil, showsValue: false, referenceFraction: 310.0 / 874,
+                holdProgress: model.capture.progress
+            ),
             announcesStateChanges: false
         ) {
             if let rejection = model.rejection {
@@ -32,15 +35,14 @@ struct OnboardingNeutralStep: View {
             } else {
                 BottomBlock(
                     Text("Sit the way you want to sit"),
-                    message: Text("Look at the center of your screen without moving. This will be your zero.")
+                    message: model.isSteady
+                        ? Text("Just like that. Stay still while the circle closes.")
+                        : Text("I see you moving. Settle in, I wait for you."),
+                    footnote: Text("Look at the middle of your screen.")
                 ) {
+                    CalibrationGauge(step: 1, capture: model.capture)
                     cancelButton(on: .ground)
                 }
-            }
-        }
-        .overlay {
-            if model.rejection == nil {
-                OnboardingCountdown(seconds: model.capture.secondsLeft)
             }
         }
     }
@@ -54,30 +56,6 @@ struct OnboardingNeutralStep: View {
             }
         }
         .onboardingIdentifier("cancel", kind: model.kind)
-    }
-}
-
-/// The big figure of O3.
-private struct OnboardingCountdown: View {
-    let seconds: Int
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// At accessibility sizes the instrument only takes the top of the screen.
-    private var heightFraction: CGFloat { typeSize.isAccessibilitySize ? 0.17 : 250.0 / 874 }
-
-    var body: some View {
-        DuoInstrumentArea { area in
-            Text(verbatim: "\(seconds)")
-                .font(AppFont.font(.numeral, size: 120))
-                .monospacedDigit()
-                .foregroundStyle(AppColor.ink)
-                .contentTransition(.numericText(countsDown: true))
-                .accessibilityLabel(Text("Seconds left: \(seconds)"))
-                .position(x: area.width / 2, y: area.height * heightFraction)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
     }
 }
 
@@ -105,7 +83,8 @@ struct OnboardingSlumpStep: View {
                 tilt: model.tilt,
                 limit: nil,
                 slumpMark: model.slumpMark,
-                referenceFraction: 440.0 / 874
+                referenceFraction: 270.0 / 874,
+                holdProgress: model.capture.progress
             ),
             announcesStateChanges: false
         ) {
@@ -118,15 +97,27 @@ struct OnboardingSlumpStep: View {
             } else {
                 BottomBlock(
                     Text("Now slump the way you usually do"),
-                    message: model.capture.isCounting
-                        ? Text("Like mid-afternoon. The ground rises with you.")
-                        : Text("Let yourself go. I start measuring in a moment."),
-                    footnote: model.capture.isCounting ? Text("Seconds left: \(model.capture.secondsLeft)") : nil
+                    message: coaching
                 ) {
+                    CalibrationGauge(step: 2, capture: model.capture)
                     skipButton(on: .ground)
                 }
             }
         }
+    }
+
+    /// Says what is missing right now.
+    private var coaching: Text {
+        if model.capture.isCounting {
+            return Text("There. Stay right there while the circle closes.")
+        }
+        if model.tilt < OnboardingModel.smallestSlump {
+            return Text("Lower your head, like when you look at your phone.")
+        }
+        if !model.isSteady {
+            return Text("Good, like that. Now hold it.")
+        }
+        return Text("Hold it there.")
     }
 
     private func skipButton(on surface: AppSurface) -> some View {
@@ -149,7 +140,7 @@ struct OnboardingLineStep: View {
                 limit: Double(model.threshold),
                 showsValue: false,
                 slumpMark: model.slumpMark,
-                referenceFraction: 470.0 / 874
+                referenceFraction: 280.0 / 874
             ),
             limitAdjustment: LimitAdjustment(
                 value: Binding(get: { model.threshold }, set: { model.threshold = $0 }),
@@ -206,5 +197,14 @@ enum OnboardingRejectionCopy {
         case .tooMuchMovement: Text("Stay still and try again.")
         case .notEnoughSamples: Text("Check that you are wearing your AirPods and try again.")
         }
+    }
+}
+
+private extension CalibrationGauge {
+    init(step: Int, capture: OnboardingCapture) {
+        self.init(
+            step: step, progress: capture.progress,
+            secondsLeft: capture.secondsLeft, isCounting: capture.isCounting
+        )
     }
 }

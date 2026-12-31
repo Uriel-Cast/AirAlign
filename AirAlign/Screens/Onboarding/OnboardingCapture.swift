@@ -23,6 +23,8 @@ nonisolated struct OnboardingCapture: Sendable {
     private(set) var samples: [MotionSample] = []
     private(set) var secondsLeft: Int
     private(set) var isFinished = false
+    /// How much of the capture is done, 0...1.
+    private(set) var progress = 0.0
     private var firstTimestamp: TimeInterval?
     private var captureStart: TimeInterval?
     private var lastTimestamp: TimeInterval = 0
@@ -58,6 +60,7 @@ nonisolated struct OnboardingCapture: Sendable {
         samples.append(sample)
 
         let elapsed = sample.timestamp - (captureStart ?? sample.timestamp) + Self.tolerance
+        progress = min(1, elapsed / duration)
         guard elapsed < duration else {
             isFinished = true
             secondsLeft = 0

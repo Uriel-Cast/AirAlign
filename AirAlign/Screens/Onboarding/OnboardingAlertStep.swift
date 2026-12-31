@@ -22,7 +22,7 @@ struct OnboardingAlertStep: View {
 
     private var instrument: InstrumentModel {
         let limit = Double(model.threshold)
-        let fraction = 420.0 / 874
+        let fraction = 270.0 / 874
         // The alert ground stays while the question about it is up.
         if model.playedChannels != nil {
             return InstrumentModel(
@@ -94,7 +94,7 @@ struct OnboardingAlertStep: View {
 
     private func message(_ channels: AlertChannels) -> Text {
         if channels.contains(.sound) {
-            return Text("That is how it sounds when the ground passes your line. Day to day I wait \(model.waitSeconds) seconds.")
+            return Text("That is how it sounds when your drop spills. Day to day I wait \(model.waitSeconds) seconds.")
         }
         if channels.contains(.vibration) {
             return Text("There was no sound, only vibration. Day to day I wait \(model.waitSeconds) seconds.")

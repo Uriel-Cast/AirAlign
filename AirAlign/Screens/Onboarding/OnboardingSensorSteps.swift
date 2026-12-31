@@ -3,67 +3,152 @@
 import SwiftUI
 import UIKit
 
-/// O1: an example of the instrument past the line.
+/// O1: meet the drop. It can be touched.
 struct OnboardingWelcomeStep: View {
     let model: OnboardingModel
 
     var body: some View {
         InstrumentScreen(
-            model: InstrumentModel(tilt: 19, limit: 12, field: .alert, referenceFraction: 350.0 / 874),
+            model: InstrumentModel(limit: nil, showsValue: false, referenceFraction: 300.0 / 874),
             announcesStateChanges: false
         ) {
             BottomBlock(
                 Text("You can't see your own posture"),
-                message: Text("Your AirPods can notice it. When you lower your head, the ground rises. If it stays past your line for a while, it sounds."),
-                footnote: Text("It only measures the angle of your head. This is not a medical device."),
-                titleSize: 58,
-                on: .alert
+                message: Text("This drop can. It stays whole while your head is up, and spills if you leave it down too long. Touch it."),
+                footnote: Text("It only measures the angle of your head. This is not a medical device.")
             ) {
-                AppButton("Continue", on: .alert, action: model.showConnect)
+                AppButton("Continue", action: model.showConnect)
                     .onboardingIdentifier("continue")
             }
         }
     }
 }
 
-/// O2: connection and permission, live.
+/// O2: waking the drop. Each step ticks off as it happens.
 struct OnboardingConnectStep: View {
     let model: OnboardingModel
 
+    @State private var isRouted = false
+    @State private var isSlow = false
+    @State private var isAskingWhich = false
+
     var body: some View {
-        if model.sensorState == .ready {
-            ready
-        } else {
+        switch model.sensorState {
+        case .unsupported, .denied, .restricted:
             OnboardingSensorStep(model: model) {
-                if case .waiting = model.sensorState {
-                    AppButton("Continue", on: .off, action: model.startCalibration)
-                        .disabled(true)
-                        .onboardingIdentifier("continue")
-                }
                 demoButton(on: .off)
             }
+        case .needsPermission, .waiting, .ready:
+            checklist
         }
     }
 
-    private var ready: some View {
+    private var isAllowed: Bool { model.sensorState != .needsPermission }
+    private var isHere: Bool { isRouted || model.deviceName != nil }
+    private var isFollowing: Bool { model.sensorState == .ready && model.hasMoved }
+
+    private var checklist: some View {
         InstrumentScreen(
             model: InstrumentModel(
-                tilt: model.tilt,
+                tilt: model.sensorState == .ready ? model.tilt : 0,
                 limit: nil,
+                field: model.sensorState == .ready ? .normal : .off,
                 showsValue: false,
-                referenceFraction: 420.0 / 874
+                referenceFraction: 270.0 / 874
             ),
             announcesStateChanges: false
         ) {
             BottomBlock(
-                Text("\(model.deviceName ?? "AirPods") connected"),
-                message: Text("Your head moves the horizon. The data never leaves your iPhone.")
+                isFollowing ? Text("Your drop is awake") : Text("Put your AirPods in"),
+                message: isFollowing
+                    ? Text("It follows your head. The data never leaves your iPhone.")
+                    : Text("Your drop wakes up when it can feel your head."),
+                footnote: isSlow && !isFollowing
+                    ? Text("Take them out of the case and into your ears. Playing on your Mac or iPad? Bring them here.")
+                    : nil,
+                on: model.sensorState == .ready ? .ground : .off
             ) {
-                AppButton("Continue", action: model.startCalibration)
-                    .onboardingIdentifier("continue")
-                demoButton(on: .ground)
+                VStack(alignment: .leading, spacing: 10) {
+                    row(Text("Motion access allowed"), isDone: isAllowed)
+                    HStack(spacing: 8) {
+                        row(Text("AirPods on this iPhone"), isDone: isHere)
+                        Spacer(minLength: 0)
+                        whichButton
+                    }
+                    row(Text("Move your head: I follow you"), isDone: isFollowing)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 6)
+                buttons
             }
         }
+        .sheet(isPresented: $isAskingWhich) {
+            HeadphonesGuide()
+                .foregroundStyle(AppColor.onGround)
+                .presentationBackground(AppColor.ground)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+        .sensoryFeedback(.success, trigger: isFollowing) { _, done in done }
+        .sensoryFeedback(.impact(weight: .light), trigger: isHere) { _, done in done }
+        .task {
+            while !Task.isCancelled {
+                isRouted = BluetoothOutput.isActive
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(7))
+            isSlow = true
+        }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if !isAllowed {
+            AppButton("Allow motion", on: .off) {
+                Task { await model.requestPermission() }
+            }
+            .onboardingIdentifier("allow", kind: model.kind)
+        } else {
+            if !isHere {
+                RoutePickerButton()
+                    .onboardingIdentifier("route")
+            }
+            AppButton("Continue", on: model.sensorState == .ready ? .ground : .off, action: model.startCalibration)
+                .disabled(!isFollowing)
+                .onboardingIdentifier("continue")
+        }
+        demoButton(on: model.sensorState == .ready ? .ground : .off)
+    }
+
+    private var whichButton: some View {
+        Button {
+            isAskingWhich = true
+        } label: {
+            Text("Which ones?")
+                .appFont(.label)
+                .underline()
+                .frame(minHeight: 32)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Which AirPods work?"))
+        .onboardingIdentifier("headphones")
+    }
+
+    private func row(_ text: Text, isDone: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: isDone ? "drop.fill" : "drop")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(isDone ? AppColor.dropCalm : AppColor.ink.opacity(0.4))
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.bounce, value: isDone)
+            text.appFont(.sentence)
+        }
+        .opacity(isDone ? 1 : 0.7)
+        .animation(.snappy, value: isDone)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isDone ? Text("Done") : Text("Pending"))
     }
 
     private func demoButton(on surface: AppSurface) -> some View {
@@ -87,7 +172,7 @@ struct OnboardingSensorStep<Extra: View>: View {
                 field: .off,
                 flagText: flag,
                 showsValue: false,
-                referenceFraction: 420.0 / 874
+                referenceFraction: 290.0 / 874
             )
         ) {
             BottomBlock(title, message: message, footnote: footnote, on: .off) {

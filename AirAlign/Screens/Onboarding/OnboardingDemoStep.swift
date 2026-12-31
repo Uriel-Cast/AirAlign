@@ -45,7 +45,7 @@ struct OnboardingDemoStep: View {
 
     private var instrument: InstrumentModel {
         var model = InstrumentModel(snapshot: demo.snapshot)
-        model.referenceFraction = 400.0 / 874
+        model.referenceFraction = 260.0 / 874
         return model
     }
 

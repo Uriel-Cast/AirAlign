@@ -89,12 +89,12 @@ nonisolated enum AppFont {
     /// The font of a style at a fixed size. In views prefer `.appFont(_:)`, which
     /// follows Dynamic Type.
     static func font(_ style: AppTextStyle, size: CGFloat? = nil) -> Font {
-        let size = size ?? style.size
+        var size = size ?? style.size
         if let name = bundledName(style), bundledFonts.contains(name) {
             return .custom(name, fixedSize: size)
         }
-        let system = Font.system(size: size, weight: style.weight)
-        return style.isCondensed ? system.width(.condensed) : system
+        if style.isCondensed, size > 24 { size = max(24, size * 0.72) }
+        return .system(size: size, weight: style.weight, design: .rounded)
     }
 
     /// PostScript names of the Barlow files this design asks for.
