@@ -2,13 +2,39 @@
   "fill-specializations" : [
     {
       "value" : {
-        "solid" : "srgb:0.78824,0.86667,0.91765,1.00000"
+        "linear-gradient" : [
+          "display-p3:0.20000,0.86000,0.78000,1.00000",
+          "display-p3:0.00000,0.47000,0.52000,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.5,
+            "y" : 0
+          },
+          "stop" : {
+            "x" : 0.5,
+            "y" : 1
+          }
+        }
       }
     },
     {
       "appearance" : "dark",
       "value" : {
-        "solid" : "srgb:0.04314,0.07843,0.12549,1.00000"
+        "linear-gradient" : [
+          "display-p3:0.07000,0.25000,0.28000,1.00000",
+          "display-p3:0.02000,0.08000,0.10000,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.5,
+            "y" : 0
+          },
+          "stop" : {
+            "x" : 0.5,
+            "y" : 1
+          }
+        }
       }
     }
   ],
@@ -16,90 +42,80 @@
     {
       "layers" : [
         {
-          "image-name" : "wings.svg",
-          "name" : "Reference",
+          "image-name" : "water.svg",
+          "name" : "Water",
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.10000,0.78000,0.70000,1.00000",
+                  "display-p3:0.00000,0.50000,0.55000,1.00000"
+                ],
+                "orientation" : {
+                  "start" : {
+                    "x" : 0.5,
+                    "y" : 0
+                  },
+                  "stop" : {
+                    "x" : 0.5,
+                    "y" : 1
+                  }
+                }
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.30000,0.90000,0.80000,1.00000",
+                  "display-p3:0.05000,0.62000,0.60000,1.00000"
+                ],
+                "orientation" : {
+                  "start" : {
+                    "x" : 0.5,
+                    "y" : 0
+                  },
+                  "stop" : {
+                    "x" : 0.5,
+                    "y" : 1
+                  }
+                }
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "gray:0.55000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.3
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.25
+      }
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "drop.svg",
+          "name" : "Drop",
           "glass" : true
         }
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.35
+        "opacity" : 0.5
       },
       "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
-      }
-    },
-    {
-      "layers" : [
-        {
-          "image-name" : "limit.svg",
-          "name" : "Limit",
-          "glass" : false,
-          "fill-specializations" : [
-            {
-              "value" : {
-                "solid" : "srgb:0.09020,0.19608,0.30196,1.00000"
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.0
-      },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
-      }
-    },
-    {
-      "layers" : [
-        {
-          "image-name" : "ground.svg",
-          "name" : "Ground",
-          "glass" : false,
-          "fill-specializations" : [
-            {
-              "value" : {
-                "solid" : "srgb:0.09020,0.19608,0.30196,1.00000"
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "srgb:0.19608,0.40392,0.60392,1.00000"
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "solid" : "srgb:0.35294,0.35294,0.35294,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.0
-      },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
+        "enabled" : true,
+        "value" : 0.3
       }
     }
   ],

@@ -22,9 +22,6 @@ struct SettingsScreen: View {
     @Environment(\.openURL) private var openURL
 
     @State private var permission: NotificationPermission?
-    /// Keeps the rockers still while the sentence changes length.
-    @ScaledMetric(relativeTo: .title) private var sentenceHeight: CGFloat = 96
-
     private var settings: AppSettings { services.settings }
 
     private var plan: SettingsAlertPlan {
@@ -34,30 +31,16 @@ struct SettingsScreen: View {
     var body: some View {
         DuoSplit {
             panel {
-                sentence
                 controls
-                    .padding(.top, 20)
                 links
                     .padding(.top, 28)
             }
         } primary: { arrangement in
-            // On the table the sentence stands, to be read, and every control lies down.
-            if arrangement == .stacked {
-                panel { sentence }
-                    .defaultScrollAnchor(.center, for: .alignment)
-            } else {
-                panel {
-                    sentence
-                    controls
-                        .padding(.top, 20)
-                }
-            }
-        } secondary: { arrangement in
+            // On the table the switches stand in the middle of the upper half.
+            panel { controls }
+                .defaultScrollAnchor(arrangement == .stacked ? .center : .top, for: .alignment)
+        } secondary: { _ in
             panel {
-                if arrangement == .stacked {
-                    controls
-                        .padding(.top, 16)
-                }
                 links
                     .padding(.top, 16)
             }
@@ -91,6 +74,14 @@ struct SettingsScreen: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 0) {
             rockers
+            if let quietNote {
+                Text(verbatim: quietNote)
+                    .appFont(.secondary)
+                    .foregroundStyle(AppColor.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+                    .accessibilityIdentifier("settings.quietNote")
+            }
             if settings.notificationOn, permission == .denied {
                 blockedNotice
                     .padding(.top, 12)
@@ -98,6 +89,12 @@ struct SettingsScreen: View {
             wait
                 .padding(.top, 28)
         }
+        .padding(.top, 12)
+    }
+
+    /// Only while quiet hours change what the switches promise.
+    private var quietNote: String? {
+        SettingsSentence.quietNote(plan: plan, quietHours: settings.quietHours, now: .now, language: language)
     }
 
     private var links: some View {
@@ -108,34 +105,6 @@ struct SettingsScreen: View {
                 .padding(.vertical, 6)
             dataRow
             headphonesRow
-        }
-    }
-
-    // MARK: Sentence
-
-    private var sentence: some View {
-        let main = language.string(plan.sentenceKey)
-        let note = SettingsSentence.quietNote(
-            plan: plan, quietHours: settings.quietHours, now: .now, language: language
-        )
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: main)
-                .appFont(.headline)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-            if let note {
-                Text(verbatim: note)
-                    .appFont(.secondary)
-                    .opacity(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: sentenceHeight, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("settings.sentence")
-        .onChange(of: main) { _, new in
-            AccessibilityNotification.Announcement(new).post()
         }
     }
 

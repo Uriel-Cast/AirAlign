@@ -21,22 +21,6 @@ struct SettingsSentenceTests {
         calendar.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: hour))!
     }
 
-    @Test(arguments: [
-        (true, true, true, "I alert you with sound in your AirPods, vibration and a notification."),
-        (true, true, false, "I alert you with sound in your AirPods and vibration."),
-        (true, false, true, "I alert you with sound in your AirPods and a notification."),
-        (true, false, false, "I alert you with sound in your AirPods."),
-        (false, true, true, "I alert you with vibration and a notification."),
-        (false, true, false, "I only vibrate, and only while AirAlign is on screen."),
-        (false, false, true, "I alert you with a notification."),
-        (false, false, false, "I won't alert you. I only keep the record."),
-    ])
-    func sentenceFollowsTheChannels(sound: Bool, vibration: Bool, notification: Bool, expected: String) {
-        let plan = SettingsAlertPlan(sound: sound, vibration: vibration, notification: notification)
-
-        #expect(english().string(plan.sentenceKey) == expected)
-    }
-
     @Test func aBlockedNotificationIsNotPromised() {
         let settings = AppSettings(soundOn: false, vibrationOn: false, notificationOn: true)
 
