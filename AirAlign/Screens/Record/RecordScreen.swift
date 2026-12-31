@@ -20,13 +20,14 @@ struct RecordScreen: View {
         DuoSplit(isEnabled: model.pattern != nil && !model.sessions.isEmpty) {
             list {
                 header
-                week
+                week()
                 rows
             }
-        } primary: { _ in
+        } primary: { arrangement in
             list {
                 header
-                week
+                // Above the fold there is half the height: the week has to fit it.
+                week(compact: arrangement == .stacked)
             }
         } secondary: { _ in
             list { rows }
@@ -61,13 +62,13 @@ struct RecordScreen: View {
         }
     }
 
-    @ViewBuilder private var week: some View {
+    @ViewBuilder private func week(compact: Bool = false) -> some View {
         if model.isLoaded, model.pattern != nil, !model.sessions.isEmpty, let grid = model.grid {
-            VStack(alignment: .leading, spacing: 14) {
-                RecordWeekGrid(grid: grid)
+            VStack(alignment: .leading, spacing: compact ? 8 : 14) {
+                RecordWeekGrid(grid: grid, cellHeight: compact ? 22 : 34)
                 RecordLegend()
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, compact ? 0 : 14)
             .recordRow()
         }
     }

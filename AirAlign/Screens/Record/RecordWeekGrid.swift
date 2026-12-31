@@ -5,11 +5,11 @@ import SwiftUI
 
 struct RecordWeekGrid: View {
     let grid: WeekGrid
+    var cellHeight: CGFloat = 34
 
     @Environment(LanguageStore.self) private var language
     @ScaledMetric(relativeTo: .footnote) private var labelWidth: CGFloat = 34
 
-    private static let cellHeight: CGFloat = 34
     private static let spacing: CGFloat = 2.4
 
     var body: some View {
@@ -34,7 +34,7 @@ struct RecordWeekGrid: View {
             ForEach(day.cells, id: \.hour) { cell in
                 RecordCell(level: cell.level)
                     .frame(maxWidth: .infinity)
-                    .frame(height: Self.cellHeight)
+                    .frame(height: cellHeight)
             }
         }
         .accessibilityElement(children: .ignore)
