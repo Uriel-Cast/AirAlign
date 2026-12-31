@@ -23,6 +23,9 @@ final class AppServices {
     /// measure the deliberate slump.
     var isCalibrating = false
 
+    /// The running session. Created on first use, one per `AppServices`.
+    @ObservationIgnored private(set) lazy var session = SessionController(services: self)
+
     @ObservationIgnored private let engineFactory: EngineFactory
     @ObservationIgnored private let demoMotionFactory: DemoMotionFactory
 
