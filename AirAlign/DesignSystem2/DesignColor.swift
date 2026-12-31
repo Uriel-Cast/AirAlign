@@ -38,7 +38,7 @@ nonisolated enum AppColor {
     static let outline = fixed(0x0C2F36)
 
     /// Record grid, level 0 (hardly any) to 3 (a lot).
-    static let grid: [Color] = [fixed(0xD8F0EB), fixed(0x7FD3C6), fixed(0xF2A33A), fixed(0xD4492F)]
+    static let grid: [Color] = [fixed(0x6CCFC0), fixed(0x0F8F82), fixed(0xE8921F), fixed(0xD4492F)]
 
     static func grid(level: Int) -> Color {
         grid[min(grid.count - 1, max(0, level))]

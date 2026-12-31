@@ -1,5 +1,4 @@
-// The last 7 days by hour, and its legend. The worst level carries a stripe besides
-// its color.
+// The last 7 days by hour, and its legend. Each mark leans more the worse the hour was.
 
 import SwiftUI
 
@@ -69,20 +68,14 @@ struct RecordWeekGrid: View {
     }
 }
 
-/// One hour: its level, or a dot when there is too little data.
+/// One hour: a mark that leans like the head did, or a dot when there is too little data.
 struct RecordCell: View {
     let level: OutLevel?
 
     var body: some View {
         if let level {
-            TeardropShape()
+            RecordTiltMark(lean: RecordTiltMark.lean(for: level))
                 .fill(AppColor.grid(level: level.rawValue))
-                .overlay {
-                    if level == .aLot {
-                        RecordStripe()
-                            .stroke(.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                    }
-                }
         } else {
             Circle()
                 .fill(AppColor.fixed(0x9A9A9A))
@@ -92,14 +85,23 @@ struct RecordCell: View {
     }
 }
 
-/// The diagonal mark of the worst level.
-nonisolated struct RecordStripe: Shape {
+/// A short bar. Upright is a level head; the more time out of range, the flatter it lies,
+/// so the levels differ by shape as well as by color.
+nonisolated struct RecordTiltMark: Shape {
+    /// Degrees from upright.
+    let lean: Double
+
+    static func lean(for level: OutLevel) -> Double {
+        Double(level.rawValue) * 90 / Double(OutLevel.allCases.count - 1)
+    }
+
     func path(in rect: CGRect) -> Path {
-        let half = min(rect.width, rect.height) * 0.28
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX - half, y: rect.midY + half))
-        path.addLine(to: CGPoint(x: rect.midX + half, y: rect.midY - half))
-        return path
+        let length = min(rect.width, rect.height) * 0.9
+        let width = length * 0.36
+        let bar = CGRect(x: -width / 2, y: -length / 2, width: width, height: length)
+        let transform = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .rotated(by: lean * .pi / 180)
+        return Path(roundedRect: bar, cornerRadius: width / 2).applying(transform)
     }
 }
 
@@ -122,7 +124,7 @@ struct RecordLegend: View {
         ForEach(OutLevel.allCases, id: \.self) { level in
             HStack(spacing: 6) {
                 RecordCell(level: level)
-                    .frame(width: 13, height: 17)
+                    .frame(width: 16, height: 16)
                 Text(verbatim: language.string(level.titleKey))
                     .appFont(.caption)
                     .foregroundStyle(AppColor.inkSecondary)
