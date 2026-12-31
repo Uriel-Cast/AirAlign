@@ -931,66 +931,6 @@
         }
       }
     },
-    "I alert you with a notification." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con una notificación."
-          }
-        }
-      }
-    },
-    "I alert you with sound in your AirPods and a notification." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con sonido en tus AirPods y notificación."
-          }
-        }
-      }
-    },
-    "I alert you with sound in your AirPods and vibration." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con sonido en tus AirPods y vibración."
-          }
-        }
-      }
-    },
-    "I alert you with sound in your AirPods, vibration and a notification." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con sonido en tus AirPods, vibración y notificación."
-          }
-        }
-      }
-    },
-    "I alert you with sound in your AirPods." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con sonido en tus AirPods."
-          }
-        }
-      }
-    },
-    "I alert you with vibration and a notification." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te aviso con vibración y notificación."
-          }
-        }
-      }
-    },
     "I am not getting a signal. This time does not count." : {
       "localizations" : {
         "es" : {
@@ -1051,16 +991,6 @@
         }
       }
     },
-    "I only vibrate, and only while AirAlign is on screen." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo vibro, y solo con AirAlign en pantalla."
-          }
-        }
-      }
-    },
     "I see you moving. Settle in, I wait for you." : {
       "localizations" : {
         "es" : {
@@ -1097,16 +1027,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te mando una notificación en %lld segundos."
-          }
-        }
-      }
-    },
-    "I won't alert you. I only keep the record." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No te voy a avisar. Solo llevo el registro."
           }
         }
       }

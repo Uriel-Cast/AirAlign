@@ -32,6 +32,9 @@ struct SettingsRockerFace: View {
     let kind: SettingsRockerKind
     var order = 0
 
+    /// Drawn on a 100 by 112 canvas and shown smaller, so that three fit on a narrow phone.
+    private static let scale: CGFloat = 0.8
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Counts performances: one on arriving and one every time it is switched on.
     @State private var burst = 0
@@ -42,6 +45,8 @@ struct SettingsRockerFace: View {
             drop
         }
         .frame(width: 100, height: 112)
+        .scaleEffect(Self.scale)
+        .frame(width: 100 * Self.scale, height: 112 * Self.scale)
         .contentShape(.rect)
         .accessibilityHidden(true)
         .task {

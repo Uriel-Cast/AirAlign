@@ -1,4 +1,4 @@
-// The sentence that heads the panel: what will happen when the user looks down.
+// What the switches promise, and the note quiet hours add to it.
 
 import Foundation
 
@@ -24,24 +24,10 @@ nonisolated struct SettingsAlertPlan: Sendable, Equatable {
     }
 
     var isSilent: Bool { !sound && !vibration && !notification }
-
-    /// Whole sentences, so every language keeps its own grammar.
-    var sentenceKey: String.LocalizationValue {
-        switch (sound, vibration, notification) {
-        case (true, true, true): "I alert you with sound in your AirPods, vibration and a notification."
-        case (true, true, false): "I alert you with sound in your AirPods and vibration."
-        case (true, false, true): "I alert you with sound in your AirPods and a notification."
-        case (true, false, false): "I alert you with sound in your AirPods."
-        case (false, true, true): "I alert you with vibration and a notification."
-        case (false, true, false): "I only vibrate, and only while AirAlign is on screen."
-        case (false, false, true): "I alert you with a notification."
-        case (false, false, false): "I won't alert you. I only keep the record."
-        }
-    }
 }
 
 enum SettingsSentence {
-    /// The line under the sentence when quiet hours change what it promises.
+    /// The line under the switches when quiet hours change what they promise.
     /// `nil` when quiet hours are off or there is nothing to silence.
     static func quietNote(
         plan: SettingsAlertPlan,
